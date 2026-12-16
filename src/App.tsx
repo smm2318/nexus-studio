@@ -1,93 +1,289 @@
 import { useMemo, useState } from "react";
-import { Activity, AppWindow, Braces, ChevronDown, CircleHelp, Code2, Command, FileCode2, Folder, GitBranch, Layers3, Play, Plus, Search, Settings2, Sparkles, Terminal, X } from "lucide-react";
+import {
+  Activity, AppWindow, ArrowDown, ArrowLeft, ArrowRight, Bell, Braces, Bug,
+  Check, ChevronDown, ChevronRight, CircleHelp, Code2, Command, Copy,
+  File, FileCode2, FileJson, FilePlus2, Folder, FolderOpen, GitBranch,
+  GitCommitHorizontal, GitPullRequest, Image, Info, Layers3, LayoutGrid,
+  ListFilter, Maximize2, MoreHorizontal, PanelBottom, PanelLeftClose,
+  Play, Plus, Search, Settings2, ShieldCheck, Sparkles, Terminal, X,
+  Zap
+} from "lucide-react";
 
 type Language = "TypeScript" | "Rust" | "C#" | "Python" | "C++";
+type ProjectFile = { name: string; language: Language; content: string; icon: "code" | "json" | "file" };
+type TreeFolder = { name: string; children: (TreeFolder | ProjectFile)[] };
+
 const samples: Record<Language, string> = {
-  TypeScript: `const app = { name: "NEXUS", version: "0.1.0" };\nfunction start() { console.log("Welcome to " + app.name + "!"); }\nstart();`,
-  Rust: `fn main() {
-    let app = "NEXUS";
-    println!("Welcome to {}!", app);
-}`,
-  "C#": `using System;
-class Program {
-    static void Main() {
-        Console.WriteLine("Welcome to NEXUS!");
-    }
-}`,
-  Python: `app = "NEXUS"
-def start():
-    print(f"Welcome to {app}!")
-start()`,
-  "C++": `#include <iostream>
-int main() {
-    std::cout << "Welcome to NEXUS!\\n";
-    return 0;
-}`
+  TypeScript: 'import { createApp } from "./core/app";\n\nconst app = createApp({\n  name: "NEXUS",\n  version: "0.1.0",\n});\n\napp.start();',
+  Rust: 'fn main() {\n    let app_name = "NEXUS";\n    let version = "0.1.0";\n\n    println!("{} v{} is ready!", app_name, version);\n}',
+  "C#": 'using System;\n\nnamespace NexusStudio;\n\nclass Program\n{\n    static void Main()\n    {\n        Console.WriteLine("NEXUS Studio is ready!");\n    }\n}',
+  Python: 'app_name = "NEXUS"\nversion = "0.1.0"\n\n\ndef main():\n    print(f"{app_name} v{version} is ready!")\n\n\nif __name__ == "__main__":\n    main()',
+  "C++": '#include <iostream>\n#include <string>\n\nint main() {\n    const std::string app = "NEXUS";\n    std::cout << app << " Studio is ready!\\n";\n    return 0;\n}'
 };
-const languages: Language[] = ["TypeScript", "Rust", "C#", "Python", "C++"];
+
+const initialFiles: ProjectFile[] = [
+  { name: "main.rs", language: "Rust", content: samples.Rust, icon: "code" },
+  { name: "App.tsx", language: "TypeScript", content: samples.TypeScript, icon: "code" },
+  { name: "package.json", language: "TypeScript", content: '{\n  "name": "nexus-studio",\n  "private": true,\n  "version": "0.1.0",\n  "type": "module",\n  "scripts": {\n    "dev": "vite",\n    "build": "tsc && vite build",\n    "tauri": "tauri"\n  },\n  "dependencies": {\n    "lucide-react": "latest",\n    "react": "^18.3.1",\n    "react-dom": "^18.3.1"\n  }\n}', icon: "json" },
+  { name: "tauri.conf.json", language: "TypeScript", content: '{\n  "productName": "NEXUS Studio",\n  "version": "0.1.0",\n  "identifier": "com.nexus.studio",\n  "build": {\n    "beforeDevCommand": "npm run dev",\n    "devUrl": "http://localhost:1420",\n    "frontendDist": "../dist"\n  }\n}', icon: "json" },
+  { name: "README.md", language: "TypeScript", content: '# NEXUS Studio\n\nA native desktop development environment for building software with multiple programming languages.\n\n## Stack\n- React + TypeScript\n- Tauri 2\n- Rust', icon: "file" },
+  { name: "vite.config.ts", language: "TypeScript", content: 'import { defineConfig } from "vite";\nimport react from "@vitejs/plugin-react";\n\nexport default defineConfig({\n  plugins: [react()],\n  clearScreen: false,\n  server: { strictPort: true, port: 1420 },\n});', icon: "code" }
+];
+
+const languageFiles: Record<Language, string> = {
+  TypeScript: "main.ts", Rust: "main.rs", "C#": "Program.cs", Python: "main.py", "C++": "main.cpp"
+};
+
+function fileIcon(file: ProjectFile) {
+  if (file.icon === "json") return <FileJson size={14} className="tree-icon json-icon" />;
+  if (file.icon === "file") return <File size={14} className="tree-icon" />;
+  return <FileCode2 size={14} className="tree-icon code-icon" />;
+}
 
 export default function App() {
   const [language, setLanguage] = useState<Language>("Rust");
-  const [code, setCode] = useState(samples.Rust);
-  const [activeTab, setActiveTab] = useState("main.rs");
-  const [showLanguages, setShowLanguages] = useState(false);
-  const [output, setOutput] = useState("NEXUS terminal ready. Choose a language and start building.");
-  const [activeView, setActiveView] = useState("Editor");
-  const [projectName, setProjectName] = useState("untitled-project");
-  const lineCount = useMemo(() => code.split("\n").length, [code]);
+  const [files, setFiles] = useState<ProjectFile[]>(initialFiles);
+  const [activeFile, setActiveFile] = useState("main.rs");
+  const [openTabs, setOpenTabs] = useState<string[]>(["main.rs"]);
+  const [expanded, setExpanded] = useState<string[]>(["nexus-studio", "src", "src-tauri"]);
+  const [activeBottom, setActiveBottom] = useState("Terminal");
+  const [bottomOpen, setBottomOpen] = useState(true);
+  const [activeSide, setActiveSide] = useState("Explorer");
+  const [projectName, setProjectName] = useState("nexus-studio");
+  const [searchText, setSearchText] = useState("");
+  const [showSearch, setShowSearch] = useState(false);
+  const [showCommand, setShowCommand] = useState(false);
+  const [notice, setNotice] = useState("Workspace loaded successfully.");
+  const [problems, setProblems] = useState<string[]>([]);
+  const [terminalText, setTerminalText] = useState("NEXUS Studio Terminal  •  v0.1.0\n────────────────────────────────────────\nWorkspace initialized.\nReady for your next command.");
+  const [newFileName, setNewFileName] = useState("");
+  const [addingFile, setAddingFile] = useState(false);
+  const [projectMenu, setProjectMenu] = useState(false);
+
+  const currentFile = files.find((file) => file.name === activeFile) ?? files[0];
+  const lineCount = useMemo(() => (currentFile?.content ?? "").split("\n").length, [currentFile]);
+  const filteredFiles = files.filter((file) => file.name.toLowerCase().includes(searchText.toLowerCase()));
+
+  function openFile(name: string) {
+    const file = files.find((item) => item.name === name);
+    if (!file) return;
+    setActiveFile(name);
+    setLanguage(file.language);
+    setOpenTabs((tabs) => tabs.includes(name) ? tabs : [...tabs, name]);
+  }
+
+  function updateCode(value: string) {
+    setFiles((items) => items.map((file) => file.name === activeFile ? { ...file, content: value } : file));
+  }
+
+  function toggleFolder(name: string) {
+    setExpanded((items) => items.includes(name) ? items.filter((item) => item !== name) : [...items, name]);
+  }
 
   function changeLanguage(next: Language) {
-    setLanguage(next); setCode(samples[next]);
-    setActiveTab(next === "Rust" ? "main.rs" : next === "C#" ? "Program.cs" : next === "Python" ? "main.py" : next === "C++" ? "main.cpp" : "main.ts");
-    setShowLanguages(false); setOutput(`Language switched to ${next}. Starter code loaded.`);
-  }
-  function runPreview() {
-    setOutput(language === "TypeScript"
-      ? "Preview runner: TypeScript execution is not connected yet. Runtime integration is planned for a later milestone."
-      : `NEXUS: ${language} source is ready. A native compiler/runtime has not been connected yet.`);
+    const name = languageFiles[next];
+    const existing = files.find((file) => file.name === name);
+    if (existing) {
+      openFile(name);
+    } else {
+      const created: ProjectFile = { name, language: next, content: samples[next], icon: "code" };
+      setFiles((items) => [...items, created]);
+      setOpenTabs((items) => [...items, name]);
+      setActiveFile(name);
+      setLanguage(next);
+    }
+    setNotice("Switched workspace to " + next + ".");
   }
 
-  return <div className="shell">
-    <header className="topbar">
-      <div className="brand"><div className="brandIcon"><Command size={17}/></div><span>NEXUS</span><small>STUDIO</small></div>
-      <div className="project"><span className="greenDot"/><input aria-label="Project name" value={projectName} onChange={e=>setProjectName(e.target.value)}/><span className="saved">Local workspace</span></div>
-      <div className="topActions"><button className="iconButton" title="Search"><Search size={16}/></button><button className="iconButton" title="Settings"><Settings2 size={16}/></button><button className="buildButton" onClick={runPreview}><Play size={14} fill="currentColor"/> Run</button></div>
+  function addFile() {
+    const name = newFileName.trim();
+    if (!name) return;
+    if (files.some((file) => file.name === name)) {
+      setNotice("A file with that name already exists.");
+      return;
+    }
+    const ext = name.split(".").pop()?.toLowerCase();
+    const nextLanguage: Language = ext === "py" ? "Python" : ext === "rs" ? "Rust" : ext === "cs" ? "C#" : ext === "cpp" || ext === "cc" ? "C++" : "TypeScript";
+    const file: ProjectFile = { name, language: nextLanguage, content: "", icon: name.endsWith(".json") ? "json" : "code" };
+    setFiles((items) => [...items, file]);
+    setOpenTabs((items) => [...items, name]);
+    setActiveFile(name);
+    setLanguage(nextLanguage);
+    setNewFileName("");
+    setAddingFile(false);
+    setNotice("Created " + name + ".");
+  }
+
+  function closeTab(name: string) {
+    const remaining = openTabs.filter((tab) => tab !== name);
+    setOpenTabs(remaining);
+    if (activeFile === name && remaining.length) openFile(remaining[remaining.length - 1]);
+    else if (activeFile === name) setActiveFile("");
+  }
+
+  function runPreview() {
+    setActiveBottom("Terminal");
+    setBottomOpen(true);
+    setTerminalText("NEXUS Studio Terminal  •  Preview\n────────────────────────────────────────\n$ nexus run " + (currentFile?.name ?? "project") + "\n\nPreview mode is not connected to a native compiler yet.\nYour source is saved in the current workspace.\n\nStatus: waiting for runtime integration.");
+    setNotice("Preview requested. Native runtime is not connected yet.");
+  }
+
+  function renderFile(name: string, depth = 0) {
+    const file = files.find((item) => item.name === name);
+    if (!file) return null;
+    return <button key={name} className={"tree-file " + (activeFile === name ? "selected" : "")} style={{ paddingLeft: 12 + depth * 14 }} onClick={() => openFile(name)}>
+      {fileIcon(file)}<span>{name}</span>{activeFile === name && <span className="tree-active-dot" />}
+    </button>;
+  }
+
+  const folderTree: TreeFolder[] = [
+    { name: "src", children: [
+      { name: "components", children: [
+        { name: "Button.tsx", language: "TypeScript", content: 'export function Button() {\n  return <button>Continue</button>;\n}', icon: "code" },
+        { name: "Sidebar.tsx", language: "TypeScript", content: 'export function Sidebar() {\n  return <aside>Navigation</aside>;\n}', icon: "code" }
+      ] },
+      { name: "hooks", children: [
+        { name: "useProject.ts", language: "TypeScript", content: 'export function useProject() {\n  return { name: "NEXUS" };\n}', icon: "code" }
+      ] },
+      { name: "utils", children: [
+        { name: "format.ts", language: "TypeScript", content: 'export const formatName = (name: string) => name.trim();', icon: "code" }
+      ] },
+      { name: "App.tsx", language: "TypeScript", content: 'export default function App() {\n  return <main>NEXUS Studio</main>;\n}', icon: "code" },
+      { name: "main.tsx", language: "TypeScript", content: 'import React from "react";\nimport ReactDOM from "react-dom/client";\nimport App from "./App";\n\nReactDOM.createRoot(document.getElementById("root")!).render(<App />);', icon: "code" },
+      { name: "styles.css", language: "TypeScript", content: ':root { color-scheme: dark; }\nbody { margin: 0; }', icon: "file" }
+    ] },
+    { name: "src-tauri", children: [
+      { name: "src", children: [
+        { name: "main.rs", language: "Rust", content: 'fn main() {\n    nexus_lib::run();\n}', icon: "code" },
+        { name: "lib.rs", language: "Rust", content: '#[cfg_attr(mobile, tauri::mobile_entry_point)]\npub fn run() {\n    tauri::Builder::default()\n        .run(tauri::generate_context!())\n        .expect("error while running NEXUS");\n}', icon: "code" }
+      ] },
+      { name: "capabilities", children: [
+        { name: "default.json", language: "TypeScript", content: '{\n  "identifier": "default",\n  "windows": ["main"],\n  "permissions": ["core:default"]\n}', icon: "json" }
+      ] },
+      { name: "Cargo.toml", language: "Rust", content: '[package]\nname = "nexus-studio"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\ntauri = { version = "2", features = [] }', icon: "file" },
+      { name: "tauri.conf.json", language: "TypeScript", content: '{\n  "productName": "NEXUS Studio",\n  "version": "0.1.0",\n  "identifier": "com.nexus.studio"\n}', icon: "json" }
+    ] },
+    { name: "assets", children: [
+      { name: "icons", children: [
+        { name: "icon.svg", language: "TypeScript", content: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#7567e8"/></svg>', icon: "file" }
+      ] },
+      { name: "images", children: [
+        { name: "README.md", language: "TypeScript", content: '# Images\n\nPlace project images in this folder.', icon: "file" }
+      ] }
+    ] }
+  ];
+
+  function renderTreeNode(node: TreeFolder | ProjectFile, depth = 0): React.ReactNode {
+    if ("children" in node) {
+      const isOpen = expanded.includes(node.name);
+      return <div key={node.name}>
+        <button className="tree-folder" style={{ paddingLeft: 9 + depth * 14 }} onClick={() => toggleFolder(node.name)}>
+          {isOpen ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+          {isOpen ? <FolderOpen size={15} className="folder-icon" /> : <Folder size={15} className="folder-icon" />}
+          <span>{node.name}</span>
+        </button>
+        {isOpen && node.children.map((child) => renderTreeNode(child, depth + 1))}
+      </div>;
+    }
+    return <button key={node.name} className={"tree-file " + (activeFile === node.name ? "selected" : "")} style={{ paddingLeft: 27 + depth * 14 }} onClick={() => {
+      if (!files.some((file) => file.name === node.name)) setFiles((items) => [...items, node]);
+      openFile(node.name);
+    }}>
+      {fileIcon(node)}<span>{node.name}</span>{activeFile === node.name && <span className="tree-active-dot" />}
+    </button>;
+  }
+
+  return <div className="nexus-shell">
+    <header className="titlebar">
+      <div className="titlebar-brand"><div className="nexus-mark"><Command size={16} /></div><div className="brand-word">NEXUS <span>STUDIO</span></div><span className="version-pill">PREVIEW</span></div>
+      <div className="titlebar-center"><span className="workspace-dot" />{projectName}<ChevronDown size={13} /></div>
+      <div className="titlebar-actions">
+        <button className="title-action" title="Search" onClick={() => setShowSearch(!showSearch)}><Search size={15} /></button>
+        <button className="title-action" title="Command palette" onClick={() => setShowCommand(!showCommand)}><Command size={15} /></button>
+        <button className="title-action" title="Settings" onClick={() => setNotice("Settings panel is coming soon.")}><Settings2 size={15} /></button>
+        <span className="title-separator" />
+        <button className="run-button" onClick={runPreview}><Play size={13} fill="currentColor" /> Run <span>Ctrl ↵</span></button>
+      </div>
     </header>
-    <div className="layout">
-      <aside className="leftbar">
-        <button className={activeView==="Editor"?"rail active":"rail"} onClick={()=>setActiveView("Editor")} title="Editor"><Code2/></button>
-        <button className={activeView==="Projects"?"rail active":"rail"} onClick={()=>setActiveView("Projects")} title="Projects"><Folder/></button>
-        <button className={activeView==="Components"?"rail active":"rail"} onClick={()=>setActiveView("Components")} title="Components"><Layers3/></button>
-        <button className={activeView==="Activity"?"rail active":"rail"} onClick={()=>setActiveView("Activity")} title="Activity"><Activity/></button>
-        <div className="railBottom"><button className="rail" title="Help"><CircleHelp/></button></div>
+
+    {showSearch && <div className="floating-search"><Search size={15} /><input autoFocus placeholder="Search files in workspace..." value={searchText} onChange={(e) => setSearchText(e.target.value)} /><button onClick={() => { setShowSearch(false); setSearchText(""); }}><X size={14} /></button><div className="search-results">{filteredFiles.map((file) => <button key={file.name} onClick={() => { openFile(file.name); setShowSearch(false); }}><FileCode2 size={14} />{file.name}</button>)}</div></div>}
+    {showCommand && <div className="command-overlay"><div className="command-box"><div className="command-search"><Command size={16} /><span>Command palette</span><button onClick={() => setShowCommand(false)}><X size={15} /></button></div><button onClick={() => { setShowCommand(false); setShowSearch(true); }}> <Search size={15} /> Search files <kbd>Ctrl P</kbd></button><button onClick={() => { setShowCommand(false); runPreview(); }}><Play size={15} /> Run project <kbd>Ctrl ↵</kbd></button><button onClick={() => { setShowCommand(false); setAddingFile(true); }}><FilePlus2 size={15} /> New file <kbd>Ctrl N</kbd></button></div></div>}
+
+    <div className="workbench">
+      <nav className="activity-rail">
+        <button className={activeSide === "Explorer" ? "activity-button active" : "activity-button"} title="Explorer" onClick={() => setActiveSide("Explorer")}><FilesIcon /></button>
+        <button className={activeSide === "Search" ? "activity-button active" : "activity-button"} title="Search" onClick={() => { setActiveSide("Search"); setShowSearch(true); }}><Search size={19} /></button>
+        <button className={activeSide === "Source Control" ? "activity-button active" : "activity-button"} title="Source control" onClick={() => setActiveSide("Source Control")}><GitBranch size={19} /></button>
+        <button className={activeSide === "Run" ? "activity-button active" : "activity-button"} title="Run and debug" onClick={() => { setActiveSide("Run"); setBottomOpen(true); }}><Bug size={19} /></button>
+        <button className={activeSide === "Extensions" ? "activity-button active" : "activity-button"} title="Extensions" onClick={() => setActiveSide("Extensions")}><Layers3 size={19} /></button>
+        <div className="activity-spacer" />
+        <button className="activity-button" title="Account"><div className="avatar">S</div></button>
+        <button className="activity-button" title="Manage" onClick={() => setNotice("NEXUS settings are coming soon.")}><Settings2 size={19} /></button>
+      </nav>
+
+      <aside className="explorer-panel">
+        <div className="panel-heading"><span>{activeSide === "Explorer" ? "EXPLORER" : activeSide.toUpperCase()}</span><div><button title="New file" onClick={() => setAddingFile(true)}><FilePlus2 size={15} /></button><button title="More actions" onClick={() => setProjectMenu(!projectMenu)}><MoreHorizontal size={16} /></button></div></div>
+        {projectMenu && <div className="project-menu"><button onClick={() => { setAddingFile(true); setProjectMenu(false); }}>Create new file</button><button onClick={() => { setExpanded(["nexus-studio", "src", "src-tauri", "components", "hooks", "utils", "assets", "icons", "images", "capabilities"]); setProjectMenu(false); }}>Expand folders</button><button onClick={() => { setExpanded(["nexus-studio"]); setProjectMenu(false); }}>Collapse folders</button></div>}
+        <button className="root-folder" onClick={() => toggleFolder("nexus-studio")}><ChevronDown size={13} /><FolderOpen size={15} />{projectName.toUpperCase()}<MoreHorizontal size={15} className="root-more" /></button>
+        <div className="tree-scroll">
+          {expanded.includes("nexus-studio") && <>
+            {folderTree.map((node) => renderTreeNode(node))}
+            {files.filter((file) => !["main.rs", "App.tsx", "package.json", "tauri.conf.json", "README.md", "vite.config.ts"].includes(file.name)).map((file) => renderFile(file.name))}
+            {renderFile("package.json")}
+            {renderFile("vite.config.ts")}
+            {renderFile("README.md")}
+          </>}
+        </div>
+        {addingFile && <div className="new-file-box"><input autoFocus placeholder="example.ts" value={newFileName} onChange={(e) => setNewFileName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addFile()} /><button onClick={addFile}><Check size={14} /></button><button onClick={() => setAddingFile(false)}><X size={14} /></button></div>}
+        <div className="explorer-bottom">
+          <div className="collapse-heading"><ChevronDown size={13} /> OUTLINE</div>
+          <div className="outline-empty">Symbols will appear here</div>
+          <div className="collapse-heading"><ChevronDown size={13} /> TIMELINE</div>
+          <div className="outline-empty">File history</div>
+        </div>
       </aside>
-      <aside className="explorer">
-        <div className="paneTitle">EXPLORER <Plus size={14}/></div>
-        <div className="workspaceLabel"><ChevronDown size={13}/>{projectName.toUpperCase()}</div>
-        <div className="file selected"><FileCode2 size={14}/>{activeTab}</div>
-        <div className="file muted"><Folder size={14}/>src-tauri</div>
-        <div className="file muted"><FileCode2 size={14}/>Cargo.toml</div>
-        <div className="file muted"><FileCode2 size={14}/>package.json</div>
-        <div className="explorerFoot"><div className="profile">S</div><div><b>Developer</b><small>NEXUS workspace</small></div></div>
-      </aside>
-      <main className="editorArea">
-        <div className="tabs"><div className="tab active"><FileCode2 size={14}/>{activeTab}<X size={12}/></div><div className="editorActions"><span>UTF-8</span><span>{language}</span></div></div>
-        <div className="languageBar"><div className="languagePickerWrap"><button className="languagePicker" onClick={()=>setShowLanguages(!showLanguages)}><Braces size={15}/>{language}<ChevronDown size={13}/></button>
-          {showLanguages && <div className="languageMenu">{languages.map(lang=><button key={lang} onClick={()=>changeLanguage(lang)}>{lang}<span>{lang===language?"Selected":""}</span></button>)}</div>}
-        </div><span className="hint">NEXUS MULTI-LANGUAGE WORKSPACE</span></div>
-        <div className="codeArea"><div className="lineNumbers">{Array.from({length:Math.max(lineCount,1)},(_,i)=><span key={i}>{i+1}</span>)}</div><textarea spellCheck={false} aria-label="Code editor" value={code} onChange={e=>setCode(e.target.value)}/></div>
-        <section className="terminal"><div className="terminalHead"><div><Terminal size={14}/> TERMINAL <span className="terminalActive">OUTPUT</span></div><button onClick={()=>setOutput("Terminal cleared.")}>Clear</button></div><pre>{output}</pre></section>
-        <footer className="status"><span><span className="greenDot"/> Ready</span><span>{language}</span><span>Ln {lineCount}, Col 1</span><span>Spaces: 4</span><span>UTF-8</span><span><GitBranch size={12}/> main</span></footer>
+
+      <main className="main-editor">
+        <div className="breadcrumbs"><span>{projectName}</span><ChevronRight size={12} /><span>src</span><ChevronRight size={12} /><b>{activeFile || "No file selected"}</b><div className="breadcrumb-actions"><button title="Split editor"><PanelLeftClose size={14} /></button><button title="More"><MoreHorizontal size={15} /></button></div></div>
+        <div className="editor-tabs">
+          <div className="tab-list">{openTabs.map((tab) => <button key={tab} className={activeFile === tab ? "editor-tab active" : "editor-tab"} onClick={() => openFile(tab)}><FileCode2 size={14} /><span>{tab}</span><span className="tab-unsaved" /><span className="tab-close" onClick={(e) => { e.stopPropagation(); closeTab(tab); }}><X size={12} /></span></button>)}</div>
+          <div className="tab-tools"><button title="Split editor"><LayoutGrid size={14} /></button><button title="More"><MoreHorizontal size={15} /></button></div>
+        </div>
+        <div className="editor-toolbar"><div className="language-select"><Braces size={14} /><select value={language} onChange={(e) => changeLanguage(e.target.value as Language)}>{(["TypeScript", "Rust", "C#", "Python", "C++"] as Language[]).map((lang) => <option key={lang}>{lang}</option>)}</select><ChevronDown size={12} /></div><div className="editor-toolbar-right"><span><ShieldCheck size={13} /> Safe workspace</span><button title="Copy code" onClick={() => setNotice("Use Ctrl+A and Ctrl+C inside the editor to copy code.")}><Copy size={14} /></button><button title="Expand editor" onClick={() => setNotice("Zen mode is coming soon.")}><Maximize2 size={14} /></button></div></div>
+        <div className="code-editor">
+          {currentFile ? <>
+            <div className="line-gutter">{currentFile.content.split("\n").map((_, index) => <span key={index} className={index === 0 ? "current-line" : ""}>{index + 1}</span>)}</div>
+            <textarea spellCheck={false} aria-label="Code editor" value={currentFile.content} onChange={(e) => updateCode(e.target.value)} />
+          </> : <div className="empty-editor"><Code2 size={34} /><h2>Welcome to NEXUS</h2><p>Choose a file from Explorer to start editing.</p><button onClick={() => setAddingFile(true)}><Plus size={14} /> Create a file</button></div>}
+        </div>
+        <div className="bottom-panel" style={{ height: bottomOpen ? 220 : 36 }}>
+          <div className="bottom-tabs">
+            {["Problems", "Output", "Debug Console", "Terminal"].map((item) => <button key={item} className={activeBottom === item ? "bottom-tab active" : "bottom-tab"} onClick={() => { setActiveBottom(item); setBottomOpen(true); }}>{item}{item === "Problems" && <span className="count-pill">{problems.length}</span>}</button>)}
+            <div className="bottom-tools"><button title="New terminal" onClick={() => setTerminalText((text) => text + "\n\nNew terminal session started.")}><Plus size={14} /></button><button title="Maximize panel" onClick={() => setBottomOpen(!bottomOpen)}>{bottomOpen ? <ArrowDown size={14} /> : <ArrowLeft size={14} />}</button><button title="Close panel" onClick={() => setBottomOpen(false)}><X size={14} /></button></div>
+          </div>
+          {bottomOpen && <div className="bottom-content">
+            {activeBottom === "Problems" ? <div className="empty-state"><Check size={18} /><span>No problems detected in the preview workspace.</span></div>
+              : activeBottom === "Terminal" || activeBottom === "Output" ? <><pre className="terminal-output">{activeBottom === "Terminal" ? terminalText : notice}</pre><div className="terminal-input"><span>$</span><input placeholder="Enter a command (preview only)..." onKeyDown={(e) => { if (e.key === "Enter") { setTerminalText((text) => text + "\n$ " + e.currentTarget.value + "\nCommand execution is not connected yet."); e.currentTarget.value = ""; } }} /></div></>
+              : <div className="empty-state"><Bug size={18} /><span>Debug adapter is not configured yet.</span></div>}
+          </div>}
+        </div>
+        <footer className="statusbar"><div><span className="status-branch"><GitBranch size={12} /> main</span><span><GitCommitHorizontal size={12} /> 0 changes</span><span><Check size={12} /> Ready</span></div><div><span>Ln {lineCount}, Col 1</span><span>Spaces: 4</span><span>UTF-8</span><span>{language}</span><span><Bell size={13} /></span></div></footer>
       </main>
-      <aside className="rightbar">
-        <div className="rightTitle">INSPECTOR</div>
-        <div className="welcomeCard"><div className="spark"><Sparkles size={17}/></div><h3>Build without limits.</h3><p>NEXUS brings powerful languages and visual tools into one native workspace.</p></div>
-        <div className="sectionTitle">PROJECT</div>
-        <div className="infoRow"><span>Name</span><b>{projectName}</b></div><div className="infoRow"><span>Target</span><b>Desktop app</b></div><div className="infoRow"><span>Engine</span><b>Tauri + Rust</b></div>
-        <div className="sectionTitle">LANGUAGES</div>
-        {languages.map(lang=><button className="languageRow" key={lang} onClick={()=>changeLanguage(lang)}><span className="langMark">{lang==="C#"?"C#":lang==="C++"?"C+":lang==="Python"?"Py":lang==="Rust"?"Rs":"TS"}</span>{lang}<span>{lang===language?"●":""}</span></button>)}
-        <div className="coming"><AppWindow size={15}/><span>Native build tools<br/><small>Coming in the next milestone</small></span></div>
+
+      <aside className="inspector-panel">
+        <div className="inspector-header"><span>INSPECTOR</span><button onClick={() => setNotice("Inspector options are coming soon.")}><MoreHorizontal size={16} /></button></div>
+        <div className="project-hero"><div className="hero-icon"><Zap size={19} /></div><div><h2>NEXUS Studio</h2><p>Desktop development workspace</p></div><span className="hero-version">0.1</span></div>
+        <div className="inspector-section"><div className="inspector-section-title">PROJECT OVERVIEW</div><div className="metric-grid"><div className="metric"><span>FILES</span><b>{files.length + 12}</b></div><div className="metric"><span>LANGUAGES</span><b>05</b></div><div className="metric"><span>STATUS</span><b className="metric-ready">Ready</b></div></div></div>
+        <div className="inspector-section"><div className="inspector-section-title">CURRENT FILE</div><div className="property-row"><span>Name</span><b>{currentFile?.name ?? "—"}</b></div><div className="property-row"><span>Language</span><b>{language}</b></div><div className="property-row"><span>Lines</span><b>{lineCount}</b></div><div className="property-row"><span>Encoding</span><b>UTF-8</b></div></div>
+        <div className="inspector-section"><div className="inspector-section-title">TOOLCHAIN</div><div className="toolchain-row"><span className="toolchain-icon rust">Rs</span><div><b>Rust</b><small>Native core</small></div><span className="tool-status">Pending</span></div><div className="toolchain-row"><span className="toolchain-icon ts">TS</span><div><b>TypeScript</b><small>Frontend layer</small></div><span className="tool-status connected">Ready</span></div><div className="toolchain-row"><span className="toolchain-icon cpp">C+</span><div><b>C / C++</b><small>Compiler integration</small></div><span className="tool-status">Pending</span></div></div>
+        <div className="inspector-section"><div className="inspector-section-title">QUICK ACTIONS</div><button className="quick-action" onClick={() => setAddingFile(true)}><FilePlus2 size={14} /> New file <span>Ctrl N</span></button><button className="quick-action" onClick={() => { setShowSearch(true); }}><Search size={14} /> Find in files <span>Ctrl P</span></button><button className="quick-action" onClick={runPreview}><Play size={14} /> Run preview <span>Ctrl ↵</span></button></div>
+        <div className="inspector-tip"><Sparkles size={15} /><div><b>Build something great.</b><p>Your workspace is ready. Native compiler integration is planned for a later milestone.</p></div></div>
       </aside>
     </div>
+    <div className="notification"><span className="notification-dot" />{notice}</div>
   </div>;
+}
+
+function FilesIcon() {
+  return <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H10l2 2h7.5A1.5 1.5 0 0 1 21 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/><path d="M3 10h18"/></svg>;
 }
