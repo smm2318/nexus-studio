@@ -3,9 +3,7 @@ import { Activity, AppWindow, Braces, ChevronDown, CircleHelp, Code2, Command, F
 
 type Language = "TypeScript" | "Rust" | "C#" | "Python" | "C++";
 const samples: Record<Language, string> = {
-  TypeScript: `const app = { name: "NEXUS", version: "0.1.0" };
-function start() { console.log(`Welcome to ${app.name}!`); }
-start();`,
+  TypeScript: `const app = { name: "NEXUS", version: "0.1.0" };\nfunction start() { console.log("Welcome to " + app.name + "!"); }\nstart();`,
   Rust: `fn main() {
     let app = "NEXUS";
     println!("Welcome to {}!", app);
