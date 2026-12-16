@@ -183,10 +183,21 @@ export default function App() {
     if (!projectRoot || !newFileName.trim()) return;
     try {
       await invoke("create_project_file", { projectRoot, relativePath: newFileName.trim().replace(/\\/g, "/") });
-      const parent = newFileName.trim().replace(/\\/g, "/").split("/").slice(0, -1).join("/");
-      const entries = await invoke<NativeEntry[]>("list_directory", { projectRoot, relativePath: parent });
-      setNativeTree(entries.map((entry) => ({ ...entry })));
       const path = newFileName.trim().replace(/\\/g, "/");
+      const parentParts = path.split("/").slice(0, -1);
+      let refreshed = await invoke<NativeEntry[]>("list_directory", { projectRoot, relativePath: "" });
+      let nextTree: NativeTreeNode[] = refreshed.map((entry) => ({ ...entry }));
+      let currentPath = "";
+      for (const part of parentParts) {
+        currentPath = currentPath ? currentPath + "/" + part : part;
+        const children = await invoke<NativeEntry[]>("list_directory", { projectRoot, relativePath: currentPath });
+        const childNodes = children.map((entry) => ({ ...entry }));
+        const updateAtPath = (nodes: NativeTreeNode[]): NativeTreeNode[] => nodes.map((node) =>
+          node.relative_path === currentPath ? { ...node, children: childNodes } : { ...node, children: node.children ? updateAtPath(node.children) : undefined }
+        );
+        nextTree = updateAtPath(nextTree);
+      }
+      setNativeTree(nextTree);
       const nextLanguage = languageFromPath(path);
       setFiles((items) => [...items, { name: path, language: nextLanguage, content: "", icon: path.endsWith(".json") ? "json" : "code" }]);
       setActiveFile(path);
