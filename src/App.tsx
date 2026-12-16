@@ -186,8 +186,15 @@ export default function App() {
       </div>;
     }
     return <button key={node.name} className={"tree-file " + (activeFile === node.name ? "selected" : "")} style={{ paddingLeft: 27 + depth * 14 }} onClick={() => {
-      if (!files.some((file) => file.name === node.name)) setFiles((items) => [...items, node]);
-      openFile(node.name);
+      const existing = files.find((file) => file.name === node.name);
+      if (existing) {
+        openFile(node.name);
+      } else {
+        setFiles((items) => [...items, node]);
+        setActiveFile(node.name);
+        setLanguage(node.language);
+        setOpenTabs((items) => items.includes(node.name) ? items : [...items, node.name]);
+      }
     }}>
       {fileIcon(node)}<span>{node.name}</span>{activeFile === node.name && <span className="tree-active-dot" />}
     </button>;
