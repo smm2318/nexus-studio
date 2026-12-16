@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090b12" />
+  <meta name="description" content="NEXUS — a visual environment for designing software." />
+  <title>NEXUS Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="NEXUS home"><span class="brand-mark">N</span><span>NEXUS</span><small>STUDIO</small></a>
+      <div class="project-name"><span class="live-dot"></span><span id="projectTitle">Untitled project</span><span class="save-state" id="saveState">All changes saved</span></div>
+      <div class="top-actions"><button class="ghost-btn" id="previewBtn">Preview</button><button class="primary-btn" id="exportBtn">Export project <span>↗</span></button></div>
+    </header>
+    <main class="workspace">
+      <aside class="sidebar">
+        <div class="side-heading">WORKSPACE <button class="icon-btn" title="Add item">＋</button></div>
+        <button class="nav-item active"><span>▦</span> Visual builder</button>
+        <button class="nav-item"><span>⌘</span> Components</button>
+        <button class="nav-item"><span>◇</span> Logic flows</button>
+        <button class="nav-item"><span>⚙</span> Project settings</button>
+        <div class="side-divider"></div>
+        <div class="side-heading">YOUR PROJECT</div>
+        <div class="tree-item selected"><span>▣</span> Main canvas</div>
+        <div class="tree-item"><span>◫</span> Components <em>0</em></div>
+        <div class="tree-item"><span>⌁</span> Workflows <em>0</em></div>
+        <div class="sidebar-bottom"><div class="avatar">S</div><div><strong>My workspace</strong><small>Personal plan</small></div><span class="more">•••</span></div>
+      </aside>
+      <section class="builder">
+        <div class="builder-toolbar"><div><span class="crumb">Project</span><span class="crumb-sep">/</span><strong>Canvas</strong></div><div class="tool-group"><button class="tool active" data-tool="select" title="Select">↖</button><button class="tool" data-tool="frame" title="Add frame">▱</button><button class="tool" data-tool="text" title="Add text">T</button><button class="tool" data-tool="button" title="Add button">▰</button><span class="tool-sep"></span><button class="tool" id="zoomOut">−</button><span id="zoomLabel">100%</span><button class="tool" id="zoomIn">＋</button></div></div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <div class="canvas-grid"></div>
+          <div class="empty-state" id="emptyState"><div class="empty-icon">✳</div><h1>Build something<br><span>remarkable.</span></h1><p>Your canvas is empty. Add your first element to get started.</p><button class="primary-btn" id="firstElement">＋ Add your first element</button><div class="shortcut">TIP <span>Choose an element from the toolbar or press a shortcut.</span></div></div>
+          <div class="design-canvas" id="designCanvas" aria-label="Your design canvas"></div>
+        </div>
+        <div class="statusbar"><span><i class="status-dot"></i> Ready</span><span id="elementCount">0 elements</span><span>Canvas · 1440 × 900</span></div>
+      </section>
+      <aside class="inspector">
+        <div class="inspector-tabs"><button class="tab active">Design</button><button class="tab">Prototype</button></div>
+        <div id="inspectorContent" class="inspector-content"><div class="inspector-empty"><div>◈</div><strong>Nothing selected</strong><p>Select an element on the canvas to inspect its properties.</p></div></div>
+      </aside>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
