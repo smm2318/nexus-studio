@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { open } from "@tauri-apps/plugin-dialog";
 import {
   Activity, AppWindow, ArrowDown, ArrowLeft, ArrowRight, Bell, Braces, Bug,
   Check, ChevronDown, ChevronRight, CircleHelp, Code2, Command, Copy,
@@ -12,6 +14,8 @@ import {
 type Language = "TypeScript" | "Rust" | "C#" | "Python" | "C++";
 type ProjectFile = { name: string; language: Language; content: string; icon: "code" | "json" | "file" };
 type TreeFolder = { name: string; children: (TreeFolder | ProjectFile)[] };
+type NativeEntry = { name: string; relative_path: string; is_directory: boolean; extension: string | null };
+type NativeTreeNode = NativeEntry & { children?: NativeTreeNode[] };
 
 const samples: Record<Language, string> = {
   TypeScript: 'import { createApp } from "./core/app";\n\nconst app = createApp({\n  name: "NEXUS",\n  version: "0.1.0",\n});\n\napp.start();',
@@ -50,6 +54,10 @@ export default function App() {
   const [bottomOpen, setBottomOpen] = useState(true);
   const [activeSide, setActiveSide] = useState("Explorer");
   const [projectName, setProjectName] = useState("nexus-studio");
+  const [projectRoot, setProjectRoot] = useState<string | null>(null);
+  const [nativeTree, setNativeTree] = useState<NativeTreeNode[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [showSearch, setShowSearch] = useState(false);
   const [showCommand, setShowCommand] = useState(false);
@@ -74,6 +82,123 @@ export default function App() {
 
   function updateCode(value: string) {
     setFiles((items) => items.map((file) => file.name === activeFile ? { ...file, content: value } : file));
+    setIsDirty(true);
+  }
+
+  async function openNativeProject() {
+    try {
+      const selected = await open({ directory: true, multiple: false });
+      if (!selected || Array.isArray(selected)) return;
+      const entries = await invoke<NativeEntry[]>("list_directory", { projectRoot: selected, relativePath: "" });
+      setProjectRoot(selected);
+      setProjectName(selected.split(/[\\/]/).filter(Boolean).pop() || "project");
+      setNativeTree(entries.map((entry) => ({ ...entry })));
+      setFiles([]);
+      setOpenTabs([]);
+      setActiveFile("");
+      setNotice("Opened project folder: " + selected);
+    } catch (error) {
+      setNotice("Could not open project: " + String(error));
+    }
+  }
+
+  function languageFromPath(path: string): Language {
+    const ext = path.split(".").pop()?.toLowerCase();
+    if (ext === "rs") return "Rust";
+    if (ext === "cs") return "C#";
+    if (ext === "py") return "Python";
+    if (ext === "cpp" || ext === "cc" || ext === "cxx" || ext === "h" || ext === "hpp") return "C++";
+    return "TypeScript";
+  }
+
+  async function openNativeFile(node: NativeTreeNode) {
+    if (!projectRoot) return;
+    try {
+      const content = await invoke<string>("read_text_file", { projectRoot, relativePath: node.relative_path });
+      const nextLanguage = languageFromPath(node.relative_path);
+      const file: ProjectFile = { name: node.relative_path, language: nextLanguage, content, icon: node.extension === "json" ? "json" : "code" };
+      setFiles((items) => [...items.filter((item) => item.name !== node.relative_path), file]);
+      setActiveFile(node.relative_path);
+      setLanguage(nextLanguage);
+      setOpenTabs((items) => items.includes(node.relative_path) ? items : [...items, node.relative_path]);
+      setIsDirty(false);
+      setNotice("Opened " + node.relative_path);
+    } catch (error) {
+      setNotice("Could not read file: " + String(error));
+    }
+  }
+
+  async function saveNativeFile() {
+    if (!projectRoot || !currentFile) {
+      setNotice("Open a real project folder before saving to disk.");
+      return;
+    }
+    setIsSaving(true);
+    try {
+      await invoke("write_text_file", { projectRoot, relativePath: currentFile.name, content: currentFile.content });
+      setIsDirty(false);
+      setNotice("Saved " + currentFile.name);
+    } catch (error) {
+      setNotice("Save failed: " + String(error));
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function toggleNativeFolder(node: NativeTreeNode) {
+    const isOpen = expanded.includes(node.relative_path);
+    setExpanded((items) => isOpen ? items.filter((item) => item !== node.relative_path) : [...items, node.relative_path]);
+    if (isOpen || node.children || !projectRoot) return;
+    try {
+      const entries = await invoke<NativeEntry[]>("list_directory", { projectRoot, relativePath: node.relative_path });
+      const children = entries.map((entry) => ({ ...entry }));
+      const update = (nodes: NativeTreeNode[]): NativeTreeNode[] => nodes.map((item) =>
+        item.relative_path === node.relative_path ? { ...item, children } : { ...item, children: item.children ? update(item.children) : undefined }
+      );
+      setNativeTree((nodes) => update(nodes));
+    } catch (error) {
+      setNotice("Could not read folder: " + String(error));
+    }
+  }
+
+  function renderNativeNode(node: NativeTreeNode, depth = 0): React.ReactNode {
+    if (node.is_directory) {
+      const isOpen = expanded.includes(node.relative_path);
+      return <div key={node.relative_path}>
+        <button className="tree-folder" style={{ paddingLeft: 9 + depth * 14 }} onClick={() => toggleNativeFolder(node)}>
+          {isOpen ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+          {isOpen ? <FolderOpen size={15} className="folder-icon" /> : <Folder size={15} className="folder-icon" />}
+          <span>{node.name}</span>
+        </button>
+        {isOpen && node.children?.map((child) => renderNativeNode(child, depth + 1))}
+      </div>;
+    }
+    return <button key={node.relative_path} className={"tree-file " + (activeFile === node.relative_path ? "selected" : "")} style={{ paddingLeft: 27 + depth * 14 }} onClick={() => openNativeFile(node)}>
+      {node.extension === "json" ? <FileJson size={14} className="tree-icon json-icon" /> : <FileCode2 size={14} className="tree-icon code-icon" />}
+      <span>{node.name}</span>{activeFile === node.relative_path && <span className="tree-active-dot" />}
+    </button>;
+  }
+
+  async function createNativeFile() {
+    if (!projectRoot || !newFileName.trim()) return;
+    try {
+      await invoke("create_project_file", { projectRoot, relativePath: newFileName.trim().replace(/\\/g, "/") });
+      const parent = newFileName.trim().replace(/\\/g, "/").split("/").slice(0, -1).join("/");
+      const entries = await invoke<NativeEntry[]>("list_directory", { projectRoot, relativePath: parent });
+      setNativeTree(entries.map((entry) => ({ ...entry })));
+      const path = newFileName.trim().replace(/\\/g, "/");
+      const nextLanguage = languageFromPath(path);
+      setFiles((items) => [...items, { name: path, language: nextLanguage, content: "", icon: path.endsWith(".json") ? "json" : "code" }]);
+      setActiveFile(path);
+      setLanguage(nextLanguage);
+      setOpenTabs((items) => [...items, path]);
+      setNewFileName("");
+      setAddingFile(false);
+      setIsDirty(false);
+      setNotice("Created " + path);
+    } catch (error) {
+      setNotice("Could not create file: " + String(error));
+    }
   }
 
   function toggleFolder(name: string) {
@@ -229,11 +354,11 @@ export default function App() {
       </nav>
 
       <aside className="explorer-panel">
-        <div className="panel-heading"><span>{activeSide === "Explorer" ? "EXPLORER" : activeSide.toUpperCase()}</span><div><button title="New file" onClick={() => setAddingFile(true)}><FilePlus2 size={15} /></button><button title="More actions" onClick={() => setProjectMenu(!projectMenu)}><MoreHorizontal size={16} /></button></div></div>
+        <div className="panel-heading"><span>{activeSide === "Explorer" ? "EXPLORER" : activeSide.toUpperCase()}</span><div><button title="Open project folder" onClick={openNativeProject}><FolderOpen size={15} /></button><button title="New file" onClick={() => setAddingFile(true)}><FilePlus2 size={15} /></button><button title="More actions" onClick={() => setProjectMenu(!projectMenu)}><MoreHorizontal size={16} /></button></div></div>
         {projectMenu && <div className="project-menu"><button onClick={() => { setAddingFile(true); setProjectMenu(false); }}>Create new file</button><button onClick={() => { setExpanded(["nexus-studio", "src", "src-tauri", "components", "hooks", "utils", "assets", "icons", "images", "capabilities"]); setProjectMenu(false); }}>Expand folders</button><button onClick={() => { setExpanded(["nexus-studio"]); setProjectMenu(false); }}>Collapse folders</button></div>}
-        <button className="root-folder" onClick={() => toggleFolder("nexus-studio")}><ChevronDown size={13} /><FolderOpen size={15} />{projectName.toUpperCase()}<MoreHorizontal size={15} className="root-more" /></button>
+        <button className="root-folder" onClick={openNativeProject}><ChevronDown size={13} /><FolderOpen size={15} />{projectRoot ? projectName.toUpperCase() : "OPEN PROJECT FOLDER"}<MoreHorizontal size={15} className="root-more" /></button>
         <div className="tree-scroll">
-          {expanded.includes("nexus-studio") && <>
+          {projectRoot ? nativeTree.map((node) => renderNativeNode(node)) : expanded.includes("nexus-studio") && <>
             {folderTree.map((node) => renderTreeNode(node))}
             {files.filter((file) => !["main.rs", "App.tsx", "package.json", "tauri.conf.json", "README.md", "vite.config.ts"].includes(file.name)).map((file) => renderFile(file.name))}
             {renderFile("package.json")}
@@ -241,7 +366,7 @@ export default function App() {
             {renderFile("README.md")}
           </>}
         </div>
-        {addingFile && <div className="new-file-box"><input autoFocus placeholder="example.ts" value={newFileName} onChange={(e) => setNewFileName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addFile()} /><button onClick={addFile}><Check size={14} /></button><button onClick={() => setAddingFile(false)}><X size={14} /></button></div>}
+        {addingFile && <div className="new-file-box"><input autoFocus placeholder={projectRoot ? "src/example.ts" : "example.ts"} value={newFileName} onChange={(e) => setNewFileName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (projectRoot ? createNativeFile() : addFile())} /><button onClick={projectRoot ? createNativeFile : addFile}><Check size={14} /></button><button onClick={() => setAddingFile(false)}><X size={14} /></button></div>}
         <div className="explorer-bottom">
           <div className="collapse-heading"><ChevronDown size={13} /> OUTLINE</div>
           <div className="outline-empty">Symbols will appear here</div>
@@ -253,10 +378,10 @@ export default function App() {
       <main className="main-editor">
         <div className="breadcrumbs"><span>{projectName}</span><ChevronRight size={12} /><span>src</span><ChevronRight size={12} /><b>{activeFile || "No file selected"}</b><div className="breadcrumb-actions"><button title="Split editor"><PanelLeftClose size={14} /></button><button title="More"><MoreHorizontal size={15} /></button></div></div>
         <div className="editor-tabs">
-          <div className="tab-list">{openTabs.map((tab) => <button key={tab} className={activeFile === tab ? "editor-tab active" : "editor-tab"} onClick={() => openFile(tab)}><FileCode2 size={14} /><span>{tab}</span><span className="tab-unsaved" /><span className="tab-close" onClick={(e) => { e.stopPropagation(); closeTab(tab); }}><X size={12} /></span></button>)}</div>
+          <div className="tab-list">{openTabs.map((tab) => <button key={tab} className={activeFile === tab ? "editor-tab active" : "editor-tab"} onClick={() => openFile(tab)}><FileCode2 size={14} /><span>{tab}</span>{isDirty && activeFile === tab && <span className="tab-unsaved" />}<span className="tab-close" onClick={(e) => { e.stopPropagation(); closeTab(tab); }}><X size={12} /></span></button>)}</div>
           <div className="tab-tools"><button title="Split editor"><LayoutGrid size={14} /></button><button title="More"><MoreHorizontal size={15} /></button></div>
         </div>
-        <div className="editor-toolbar"><div className="language-select"><Braces size={14} /><select value={language} onChange={(e) => changeLanguage(e.target.value as Language)}>{(["TypeScript", "Rust", "C#", "Python", "C++"] as Language[]).map((lang) => <option key={lang}>{lang}</option>)}</select><ChevronDown size={12} /></div><div className="editor-toolbar-right"><span><ShieldCheck size={13} /> Safe workspace</span><button title="Copy code" onClick={() => setNotice("Use Ctrl+A and Ctrl+C inside the editor to copy code.")}><Copy size={14} /></button><button title="Expand editor" onClick={() => setNotice("Zen mode is coming soon.")}><Maximize2 size={14} /></button></div></div>
+        <div className="editor-toolbar"><div className="language-select"><Braces size={14} /><select value={language} onChange={(e) => changeLanguage(e.target.value as Language)}>{(["TypeScript", "Rust", "C#", "Python", "C++"] as Language[]).map((lang) => <option key={lang}>{lang}</option>)}</select><ChevronDown size={12} /></div><div className="editor-toolbar-right"><span><ShieldCheck size={13} /> {projectRoot ? "Local project" : "Preview workspace"}</span><button title="Save file" onClick={saveNativeFile} disabled={!projectRoot || isSaving}><Check size={14} /></button><button title="Copy code" onClick={() => setNotice("Use Ctrl+A and Ctrl+C inside the editor to copy code.")}><Copy size={14} /></button><button title="Expand editor" onClick={() => setNotice("Zen mode is coming soon.")}><Maximize2 size={14} /></button></div></div>
         <div className="code-editor">
           {currentFile ? <>
             <div className="line-gutter">{currentFile.content.split("\n").map((_, index) => <span key={index} className={index === 0 ? "current-line" : ""}>{index + 1}</span>)}</div>
@@ -274,7 +399,7 @@ export default function App() {
               : <div className="empty-state"><Bug size={18} /><span>Debug adapter is not configured yet.</span></div>}
           </div>}
         </div>
-        <footer className="statusbar"><div><span className="status-branch"><GitBranch size={12} /> main</span><span><GitCommitHorizontal size={12} /> 0 changes</span><span><Check size={12} /> Ready</span></div><div><span>Ln {lineCount}, Col 1</span><span>Spaces: 4</span><span>UTF-8</span><span>{language}</span><span><Bell size={13} /></span></div></footer>
+        <footer className="statusbar"><div><span className="status-branch"><GitBranch size={12} /> main</span><span><GitCommitHorizontal size={12} /> 0 changes</span><span><Check size={12} /> Ready</span></div><div><span>{isDirty ? "● Unsaved" : "Saved"}</span><span>Ln {lineCount}, Col 1</span><span>Spaces: 4</span><span>UTF-8</span><span>{language}</span><span><Bell size={13} /></span></div></footer>
       </main>
 
       <aside className="inspector-panel">
