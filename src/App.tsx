@@ -21,7 +21,17 @@ type ProjectFile = { name: string; language: Language; content: string; icon: "c
 type TreeFolder = { name: string; children: (TreeFolder | ProjectFile)[] };
 type NativeEntry = { name: string; relative_path: string; is_directory: boolean; extension: string | null };
 type NativeTreeNode = NativeEntry & { children?: NativeTreeNode[] };
-type InstalledExtension = { namespace: string; name: string; version: string; display_name: string; description: string };
+type InstalledExtension = {
+  namespace: string;
+  name: string;
+  version: string;
+  display_name: string;
+  description: string;
+  activation_events: string[];
+  contributed_commands: string[];
+  contributed_languages: string[];
+  vscode_engine: string;
+};
 
 type GalleryExtension = {
   namespace: string;
@@ -499,7 +509,15 @@ export default function App() {
           {installedExtensions.length > 0 && <section className="installed-extensions">
             <div className="installed-heading"><b>INSTALLED</b><span>{installedExtensions.length}</span><button title="Refresh installed extensions" onClick={() => loadInstalledExtensions()}><RefreshCw size={12} /></button></div>
             {installedExtensions.map((item) => <div className="installed-extension" key={item.namespace + "." + item.name}>
-              <div><b>{item.display_name}</b><small>{item.namespace} · {item.version}</small></div>
+              <div className="installed-extension-info">
+                <b>{item.display_name}</b>
+                <small>{item.namespace} · {item.version}</small>
+                <small className="installed-extension-meta">
+                  {item.contributed_commands.length} commands · {item.contributed_languages.length} languages
+                  {item.vscode_engine ? " · VS Code " + item.vscode_engine : ""}
+                </small>
+                {item.activation_events.length > 0 && <small className="installed-extension-events">Activation: {item.activation_events.slice(0, 3).join(", ")}{item.activation_events.length > 3 ? "…" : ""}</small>}
+              </div>
               <button disabled={extensionInstalling === item.namespace + "." + item.name} onClick={() => removeInstalledExtension(item)}>{extensionInstalling === item.namespace + "." + item.name ? <RefreshCw size={12} className="spin" /> : "Uninstall"}</button>
             </div>)}
           </section>}
