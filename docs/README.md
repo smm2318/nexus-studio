@@ -15,6 +15,7 @@ Start with [Getting Started](getting-started.md).
 - [Language support](language-support.md)
 - [Extensions](extensions.md)
 - [Packages](packages.md)
+- [GitHub Copilot agents](copilot-agents.md)
 - [Licensing](licensing.md)
 
 ## Project operations
