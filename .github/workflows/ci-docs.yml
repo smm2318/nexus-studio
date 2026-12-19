@@ -4,16 +4,25 @@ on:
     branches: [main]
     paths: ["README.md", "docs/**", ".github/workflows/ci-docs.yml"]
   pull_request:
-    paths: ["README.md", "docs/**"]
+    paths: ["README.md", "docs/**", ".github/workflows/ci-docs.yml"]
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   docs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check architecture documentation
+      - name: Check documentation entry points
+        shell: bash
         run: |
+          set -euo pipefail
+          test -s README.md
+          test -s docs/README.md
           test -s docs/architecture.md
-          grep -q "Language support levels" docs/architecture.md
-          grep -q "Parallel automation" docs/architecture.md
-          grep -q "packages/extension-sdk" docs/architecture.md
+          grep -q "## Language support levels" docs/architecture.md
+          grep -q "## Native boundary" docs/architecture.md
+          grep -q "## Trust boundaries" docs/architecture.md
+          grep -q "Getting Started" docs/README.md
+          test -s CONTRIBUTING.md
+          test -s SECURITY.md
