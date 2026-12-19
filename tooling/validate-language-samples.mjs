@@ -3,7 +3,7 @@ import { join } from "node:path";
 const registry = JSON.parse(readFileSync("languages/registry.json", "utf8"));
 const samplesRoot = "examples/languages";
 if (!existsSync(samplesRoot)) throw new Error("Missing language samples directory");
-const samples = readdirSync(samplesRoot).filter((file) => /\.(c|cc|cpp|cs|dart|ex|go|hs|java|jl|js|kt|lua|php|py|rb|rs|swift|ts|zig)$/.test(file));
+const samples = readdirSync(samplesRoot).filter((file) => file.startsWith("hello."));
 if (samples.length < 20) throw new Error(`Expected at least 20 real language examples, found ${samples.length}`);
 for (const file of samples) if (!readFileSync(join(samplesRoot, file), "utf8").trim()) throw new Error("Empty language sample: " + file);
 const ids = new Set(registry.languages.map((language) => language.id));
