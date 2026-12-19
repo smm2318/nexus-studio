@@ -6,6 +6,52 @@ import * as monaco from "monaco-editor";
 
 // Bundle Monaco locally so the editor works without a CDN or network connection.
 loader.config({ monaco });
+
+const customLanguageKeywords: Record<string, string[]> = {
+  objective-c: ["@interface", "@implementation", "@end", "self", "nil", "NSObject"],
+  assembly: ["mov", "lea", "push", "pop", "call", "ret", "jmp", "cmp"],
+  wasm: ["module", "func", "param", "result", "local", "memory", "export", "import"],
+  perl: ["my", "our", "sub", "use", "package", "strict", "return"],
+  groovy: ["def", "class", "trait", "interface", "static", "new", "return", "println"],
+  fsharp: ["let", "mutable", "module", "namespace", "type", "match", "with", "fun"],
+  julia: ["function", "end", "struct", "mutable", "module", "using", "import", "return"],
+  ocaml: ["let", "rec", "in", "type", "module", "match", "with", "fun"],
+  haskell: ["module", "where", "import", "data", "type", "newtype", "class", "instance"],
+  clojure: ["def", "defn", "let", "fn", "if", "do", "loop", "recur"],
+  erlang: ["module", "export", "import", "case", "of", "receive", "fun", "end"],
+  elixir: ["def", "defmodule", "defp", "do", "end", "case", "cond", "fn"],
+  r: ["function", "if", "else", "repeat", "while", "for", "in", "next", "break"],
+  matlab: ["function", "end", "classdef", "properties", "methods", "if", "else", "for", "while"],
+  fortran: ["program", "module", "subroutine", "function", "integer", "real", "implicit", "none"],
+  zig: ["const", "var", "fn", "pub", "struct", "enum", "union", "try", "catch", "return"],
+  nim: ["proc", "func", "iterator", "type", "var", "let", "const", "import", "return"],
+  crystal: ["class", "struct", "module", "def", "end", "include", "extend", "unless"],
+  solidity: ["contract", "interface", "library", "function", "modifier", "public", "private", "returns"],
+  verilog: ["module", "endmodule", "input", "output", "wire", "reg", "always", "assign"],
+  vhdl: ["entity", "architecture", "begin", "end", "signal", "process", "port", "is"]
+};
+for (const [id, keywords] of Object.entries(customLanguageKeywords)) {
+  monaco.languages.register({ id });
+  monaco.languages.setMonarchTokensProvider(id, {
+    defaultToken: "",
+    tokenPostfix: "." + id,
+    keywords,
+    tokenizer: {
+      root: [
+        [/[a-zA-Z_$][\\w$]*/, { cases: { "@keywords": "keyword", "@default": "identifier" } }],
+        [/"([^"\\\\]|\\\\.)*"/, "string"],
+        [/'([^'\\\\]|\\\\.)*'/, "string"],
+        [/\\b\\d+(\\.\\d+)?\\b/, "number"],
+        [/\\/\\/.*$/, "comment"],
+        [/#.*$/, "comment"],
+        [/;.*$/, "comment"],
+        [/[{}()[\\]]/, "@brackets"],
+        [/[;,.]/, "delimiter"],
+        [/[=><!~?:&|+*\\/%^-]+/, "operator"]
+      ]
+    }
+  });
+}
 import {
   Activity, AppWindow, ArrowDown, ArrowLeft, ArrowRight, Bell, Braces, Bug,
   Check, ChevronDown, ChevronRight, CircleHelp, Code2, Command, Copy,
@@ -49,7 +95,34 @@ const samples: Record<string, string> = {
   Rust: 'fn main() {\n    let app_name = "NEXUS";\n    let version = "0.1.0";\n\n    println!("{} v{} is ready!", app_name, version);\n}',
   "C#": 'using System;\n\nnamespace NexusStudio;\n\nclass Program\n{\n    static void Main()\n    {\n        Console.WriteLine("NEXUS Studio is ready!");\n    }\n}',
   Python: 'app_name = "NEXUS"\nversion = "0.1.0"\n\n\ndef main():\n    print(f"{app_name} v{version} is ready!")\n\n\nif __name__ == "__main__":\n    main()',
-  "C++": '#include <iostream>\n#include <string>\n\nint main() {\n    const std::string app = "NEXUS";\n    std::cout << app << " Studio is ready!\\n";\n    return 0;\n}'
+  "C++": '#include <iostream>\n#include <string>\n\nint main() {\n    const std::string app = "NEXUS";\n    std::cout << app << " Studio is ready!\\n";\n    return 0;\n}',
+  JavaScript: 'function main() {\\n  console.log("NEXUS Studio is ready!");\\n}\\nmain();',
+  Go: 'package main\\n\\nimport "fmt"\\n\\nfunc main() {\\n  fmt.Println("NEXUS Studio is ready!")\\n}',
+  Java: 'public class Main {\\n  public static void main(String[] args) {\\n    System.out.println("NEXUS Studio is ready!");\\n  }\\n}',
+  Kotlin: 'fun main() {\\n  println("NEXUS Studio is ready!")\\n}',
+  Swift: 'print("NEXUS Studio is ready!")',
+  PHP: '<?php\\necho "NEXUS Studio is ready!\\\\n";',
+  Ruby: 'puts "NEXUS Studio is ready!"',
+  Lua: 'print("NEXUS Studio is ready!")',
+  Dart: 'void main() {\\n  print("NEXUS Studio is ready!");\\n}',
+  Perl: 'use strict;\\nuse warnings;\\nprint "NEXUS Studio is ready!\\\\n";',
+  Groovy: 'println "NEXUS Studio is ready!"',
+  "F#": 'printfn "NEXUS Studio is ready!"',
+  Julia: 'println("NEXUS Studio is ready!")',
+  OCaml: 'print_endline "NEXUS Studio is ready!"',
+  Haskell: 'main = putStrLn "NEXUS Studio is ready!"',
+  Clojure: '(println "NEXUS Studio is ready!")',
+  Erlang: '-module(main).\\n-export([start/0]).\\nstart() -> io:format("NEXUS Studio is ready!~n").',
+  Elixir: 'IO.puts("NEXUS Studio is ready!")',
+  R: 'cat("NEXUS Studio is ready!\\\\n")',
+  MATLAB: 'disp("NEXUS Studio is ready!")',
+  Fortran: 'program main\\n  print *, "NEXUS Studio is ready!"\\nend program main',
+  Zig: 'const std = @import("std");\\npub fn main() void { std.debug.print("NEXUS Studio is ready!\\\\n", .{}); }',
+  Nim: 'echo "NEXUS Studio is ready!"',
+  Crystal: 'puts "NEXUS Studio is ready!"',
+  Solidity: 'pragma solidity ^0.8.20;\\ncontract Main { function message() public pure returns (string memory) { return "NEXUS Studio"; } }',
+  Verilog: 'module main; initial $display("NEXUS Studio is ready!"); endmodule',
+  VHDL: 'entity main is end; architecture demo of main is begin end architecture;'
 };
 
 const initialFiles: ProjectFile[] = [
@@ -62,7 +135,15 @@ const initialFiles: ProjectFile[] = [
 ];
 
 const languageFiles: Record<string, string> = {
-  TypeScript: "main.ts", Rust: "main.rs", "C#": "Program.cs", Python: "main.py", "C++": "main.cpp"
+  TypeScript: "main.ts", JavaScript: "main.js", Rust: "main.rs", "C#": "Program.cs",
+  Python: "main.py", "C++": "main.cpp", C: "main.c", Go: "main.go", Java: "Main.java",
+  Kotlin: "Main.kt", Swift: "main.swift", PHP: "index.php", Ruby: "main.rb", Lua: "main.lua",
+  Dart: "main.dart", Scala: "Main.scala", Shell: "main.sh", PowerShell: "main.ps1",
+  SQL: "query.sql", "Objective-C": "main.mm", Assembly: "main.asm", "WebAssembly Text": "module.wat",
+  Perl: "main.pl", Groovy: "Main.groovy", "F#": "Program.fs", Julia: "main.jl", OCaml: "main.ml",
+  Haskell: "Main.hs", Clojure: "main.clj", Erlang: "main.erl", Elixir: "main.ex", R: "main.r",
+  MATLAB: "main.m", Fortran: "main.f90", Zig: "main.zig", Nim: "main.nim", Crystal: "main.cr",
+  Solidity: "Hello.sol", Verilog: "main.v", VHDL: "main.vhd", "Plain Text": "notes.txt"
 };
 
 function fileIcon(file: ProjectFile) {
@@ -216,7 +297,7 @@ export default function App() {
       jsonc: "JSON with Comments", xml: "XML", yaml: "YAML", yml: "YAML", md: "Markdown", mdx: "MDX",
       vue: "Vue", svelte: "HTML", dockerfile: "Dockerfile", toml: "TOML", ini: "INI", graphql: "GraphQL",
       gql: "GraphQL", proto: "Protocol Buffers", diff: "Diff", txt: "Plain Text", sqlx: "SQL",
-      mm: "Objective-C", asm: "Assembly", s: "Assembly", wat: "WebAssembly Text", pl: "Perl", pm: "Perl",
+      mm: "Objective-C", m: "MATLAB", asm: "Assembly", s: "Assembly", wat: "WebAssembly Text", pl: "Perl", pm: "Perl",
       groovy: "Groovy", gradle: "Groovy", fs: "F#", fsi: "F#", fsx: "F#", jl: "Julia", ml: "OCaml",
       mli: "OCaml", hs: "Haskell", lhs: "Haskell", clj: "Clojure", cljs: "Clojure", cljc: "Clojure",
       erl: "Erlang", hrl: "Erlang", ex: "Elixir", exs: "Elixir", r: "R", f: "Fortran", for: "Fortran",
