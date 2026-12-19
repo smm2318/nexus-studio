@@ -1,0 +1,32 @@
+name: Publish - NEXUS Language Core
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/language-core/**"
+      - ".github/workflows/publish-language-core.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://npm.pkg.github.com"
+          scope: "@smm2318"
+      - name: Install package development dependencies
+        working-directory: packages/language-core
+        run: npm install --no-audit --no-fund
+      - name: Build and test
+        working-directory: packages/language-core
+        run: npm test
+      - name: Publish to GitHub Packages
+        working-directory: packages/language-core
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
