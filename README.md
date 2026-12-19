@@ -5,7 +5,7 @@ NEXUS Studio is a Windows-first native IDE built with React, TypeScript, Tauri 2
 ## Repository architecture
 - `src/` — desktop IDE interface and Monaco editor.
 - `src-tauri/` — native desktop shell, filesystem commands and extension package management.
-- `packages/` — language, workspace, diagnostics, task, extension, toolchain, LSP, build and process subsystems.
+- `packages/` — language, workspace, diagnostics, task, extension, toolchain, LSP, build and process subsystems. The first standalone package is `@nexus-studio/language-core` (`packages/language-core`).
 - `crates/` — reusable Rust core libraries.
 - `languages/` — language registry and external toolchain discovery profiles.
 - `examples/languages/` — real source examples across the supported language catalog.
