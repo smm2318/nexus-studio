@@ -8,9 +8,17 @@ bool is_safe_relative_path(const std::string& value) {
     if (value.empty()) return false;
     const fs::path path(value);
     if (path.is_absolute() || path.has_root_name() || path.has_root_directory()) return false;
-    for (const auto& part : path) {
-        if (part == ".." || part == ".") return false;
+    if (value.find(':') != std::string::npos) return false;
+    std::string segment;
+    for (char character : value) {
+        if (character == '/' || character == '\\\\') {
+            if (segment == ".." || segment == ".") return false;
+            segment.clear();
+        } else {
+            segment.push_back(character);
+        }
     }
+    if (segment == ".." || segment == ".") return false;
     return true;
 }
 
