@@ -5,7 +5,7 @@ The packages directory contains reusable components with explicit public exports
 ## First package
 - Directory: packages/language-core
 - Registry name: @smm2318/language-core
-- Version: 0.1.0
+- Version: 0.1.1 (current release candidate)
 - Purpose: language metadata, filename detection, capability checks, starter snippets, and optional Monaco registration.
 - Module format: ESM
 - Runtime dependencies: none
