@@ -6,6 +6,7 @@ on:
   pull_request:
     paths: ["engines/elixir/**", ".github/workflows/ci-elixir.yml"]
   workflow_dispatch:
+# ExUnit runs from the engine's isolated project directory.
 permissions:
   contents: read
 jobs:
