@@ -16,7 +16,7 @@
     "test": "node --test tests/languages/registry.test.mjs"
   },
   "dependencies": {
-    "@nexus-studio/language-core": "file:packages/language-core",
+    "@smm2318/language-core": "file:packages/language-core",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
