@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: NEXUS Studio documentation
+    url: https://github.com/smm2318/nexus-studio/tree/main/docs
+    about: Read setup, architecture, language support, and troubleshooting guides.
+  - name: Security vulnerability reporting
+    url: https://github.com/smm2318/nexus-studio/security/advisories/new
+    about: Report security issues privately instead of posting exploit details publicly.
