@@ -21,6 +21,8 @@ type ProjectFile = { name: string; language: Language; content: string; icon: "c
 type TreeFolder = { name: string; children: (TreeFolder | ProjectFile)[] };
 type NativeEntry = { name: string; relative_path: string; is_directory: boolean; extension: string | null };
 type NativeTreeNode = NativeEntry & { children?: NativeTreeNode[] };
+type InstalledExtension = { namespace: string; name: string; version: string; display_name: string; description: string };
+
 type GalleryExtension = {
   namespace: string;
   name: string;
@@ -87,6 +89,9 @@ export default function App() {
   const [extensionLoading, setExtensionLoading] = useState(false);
   const [extensionError, setExtensionError] = useState("");
   const [extensionSearched, setExtensionSearched] = useState(false);
+  const [installedExtensions, setInstalledExtensions] = useState<InstalledExtension[]>([]);
+  const [extensionInstalling, setExtensionInstalling] = useState("");
+  const [extensionActionError, setExtensionActionError] = useState("");
 
   async function searchExtensions(query = extensionQuery) {
     setExtensionLoading(true);
@@ -104,6 +109,55 @@ export default function App() {
       setExtensionResults([]);
     } finally {
       setExtensionLoading(false);
+    }
+  }
+
+  async function loadInstalledExtensions() {
+    try {
+      const items = await invoke<InstalledExtension[]>("list_installed_extensions");
+      setInstalledExtensions(items);
+      setExtensionActionError("");
+    } catch (error) {
+      setExtensionActionError("Could not load installed extensions: " + String(error));
+    }
+  }
+
+  async function installGalleryExtension(item: GalleryExtension) {
+    if (!item.files?.download) {
+      setExtensionActionError("This extension does not provide a VSIX download.");
+      return;
+    }
+    const id = item.namespace + "." + item.name;
+    setExtensionInstalling(id);
+    setExtensionActionError("");
+    try {
+      const installed = await invoke<InstalledExtension>("install_extension", {
+        namespace: item.namespace,
+        name: item.name,
+        version: item.version || "latest",
+        downloadUrl: item.files.download
+      });
+      await loadInstalledExtensions();
+      setNotice("Stored " + installed.display_name + " in NEXUS extensions.");
+    } catch (error) {
+      setExtensionActionError("Installation failed: " + String(error));
+    } finally {
+      setExtensionInstalling("");
+    }
+  }
+
+  async function removeInstalledExtension(item: InstalledExtension) {
+    const id = item.namespace + "." + item.name;
+    setExtensionInstalling(id);
+    setExtensionActionError("");
+    try {
+      await invoke("uninstall_extension", { namespace: item.namespace, name: item.name });
+      await loadInstalledExtensions();
+      setNotice("Uninstalled " + item.display_name + ".");
+    } catch (error) {
+      setExtensionActionError("Uninstall failed: " + String(error));
+    } finally {
+      setExtensionInstalling("");
     }
   }
 
@@ -421,7 +475,7 @@ export default function App() {
         <button className={activeSide === "Search" ? "activity-button active" : "activity-button"} title="Search" onClick={() => { setActiveSide("Search"); setShowSearch(true); }}><Search size={19} /></button>
         <button className={activeSide === "Source Control" ? "activity-button active" : "activity-button"} title="Source control" onClick={() => setActiveSide("Source Control")}><GitBranch size={19} /></button>
         <button className={activeSide === "Run" ? "activity-button active" : "activity-button"} title="Run and debug" onClick={() => { setActiveSide("Run"); setBottomOpen(true); }}><Bug size={19} /></button>
-        <button className={activeSide === "Extensions" ? "activity-button active" : "activity-button"} title="Extensions" onClick={() => setActiveSide("Extensions")}><Layers3 size={19} /></button>
+        <button className={activeSide === "Extensions" ? "activity-button active" : "activity-button"} title="Extensions" onClick={() => { setActiveSide("Extensions"); void loadInstalledExtensions(); }}><Layers3 size={19} /></button>
         <div className="activity-spacer" />
         <button className="activity-button" title="Account"><div className="avatar">S</div></button>
         <button className="activity-button" title="Manage" onClick={() => setNotice("NEXUS settings are coming soon.")}><Settings2 size={19} /></button>
@@ -441,19 +495,28 @@ export default function App() {
           {extensionLoading && <div className="extensions-state"><RefreshCw size={17} className="spin" /> Searching Open VSX…</div>}
           {extensionError && <div className="extensions-error">{extensionError}</div>}
           {!extensionLoading && extensionSearched && !extensionError && extensionResults.length === 0 && <div className="extensions-state">No extensions found. Try another search.</div>}
+          <div className="extension-action-error">{extensionActionError}</div>
+          {installedExtensions.length > 0 && <section className="installed-extensions">
+            <div className="installed-heading"><b>INSTALLED</b><span>{installedExtensions.length}</span><button title="Refresh installed extensions" onClick={() => loadInstalledExtensions()}><RefreshCw size={12} /></button></div>
+            {installedExtensions.map((item) => <div className="installed-extension" key={item.namespace + "." + item.name}>
+              <div><b>{item.display_name}</b><small>{item.namespace} · {item.version}</small></div>
+              <button disabled={extensionInstalling === item.namespace + "." + item.name} onClick={() => removeInstalledExtension(item)}>{extensionInstalling === item.namespace + "." + item.name ? <RefreshCw size={12} className="spin" /> : "Uninstall"}</button>
+            </div>)}
+          </section>}
           <div className="extension-results">{extensionResults.map((item) => {
             const id = item.namespace + "." + item.name;
             const page = "https://open-vsx.org/extension/" + encodeURIComponent(item.namespace) + "/" + encodeURIComponent(item.name);
+            const installed = installedExtensions.some((value) => value.namespace.toLowerCase() === item.namespace.toLowerCase() && value.name.toLowerCase() === item.name.toLowerCase());
             return <article className="extension-card" key={id}>
               <div className="extension-card-top">
                 {item.files?.icon ? <img src={item.files.icon} alt="" /> : <div className="extension-placeholder"><PackageSearch size={19} /></div>}
                 <div className="extension-card-title"><b>{item.displayName || item.name}</b><small>{item.namespace} · {item.version || "Latest"}</small></div>
               </div>
               <p>{item.description || "No description provided."}</p>
-              <div className="extension-card-footer"><span>{typeof item.downloadCount === "number" ? item.downloadCount.toLocaleString() + " downloads" : "Open VSX"}</span><div><a href={page} target="_blank" rel="noreferrer">Details <ExternalLink size={11} /></a>{item.files?.download && <a href={item.files.download} target="_blank" rel="noreferrer"><Download size={12} /> VSIX</a>}</div></div>
+              <div className="extension-card-footer"><span>{typeof item.downloadCount === "number" ? item.downloadCount.toLocaleString() + " downloads" : "Open VSX"}</span><div><a href={page} target="_blank" rel="noreferrer">Details <ExternalLink size={11} /></a><button className={installed ? "extension-installed" : "extension-install"} disabled={installed || extensionInstalling === id || !item.files?.download} onClick={() => installGalleryExtension(item)}>{extensionInstalling === id ? <RefreshCw size={12} className="spin" /> : installed ? <><Check size={12} /> Installed</> : <><Download size={12} /> Install</>}</button></div></div>
             </article>;
           })}</div>
-          <div className="extensions-note">NEXUS can browse and download VSIX packages here. Installing and running VS Code extensions requires the NEXUS extension host, which is a separate development milestone.</div>
+          <div className="extensions-note">VSIX packages are validated and stored in your NEXUS app-data folder. Running extensions is not enabled yet; that requires the NEXUS extension host and compatible APIs.</div>
         </div> : <>
           <button className="root-folder" onClick={openNativeProject}><ChevronDown size={13} /><FolderOpen size={15} />{projectRoot ? projectName.toUpperCase() : "OPEN PROJECT FOLDER"}<MoreHorizontal size={15} className="root-more" /></button>
           <div className="tree-scroll">
