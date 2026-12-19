@@ -1,0 +1,25 @@
+name: NEXUS - Elixir Engine
+on:
+  push:
+    branches: [main]
+    paths: ["engines/elixir/**", ".github/workflows/ci-elixir.yml"]
+  pull_request:
+    paths: ["engines/elixir/**", ".github/workflows/ci-elixir.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  elixir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: "1.18"
+          otp-version: "27"
+      - name: Compile
+        working-directory: engines/elixir
+        run: mix compile --warnings-as-errors
+      - name: Test
+        working-directory: engines/elixir
+        run: mix test
