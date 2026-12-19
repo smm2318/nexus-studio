@@ -6,6 +6,7 @@ on:
   pull_request:
     paths: ["engines/haskell/**", ".github/workflows/ci-haskell.yml"]
   workflow_dispatch:
+# Haskell engine uses an explicit base dependency in its Cabal manifest.
 permissions:
   contents: read
 jobs:
