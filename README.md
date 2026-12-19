@@ -1,35 +1,46 @@
 # NEXUS Studio
 
-NEXUS Studio is a Windows-first native IDE built with React, TypeScript, Tauri 2 and Rust.
+NEXUS Studio is a Windows-first native IDE built with React, TypeScript, Vite, Monaco Editor, Tauri 2, and Rust.
 
-## Repository architecture
-- `src/` — desktop IDE interface and Monaco editor.
-- `src-tauri/` — native desktop shell, filesystem commands and extension package management.
-- `packages/` — language, workspace, diagnostics, task, extension, toolchain, LSP, build and process subsystems. The first standalone package is `@nexus-studio/language-core` (`packages/language-core`).
-- `crates/` — reusable Rust core libraries.
-- `languages/` — language registry and external toolchain discovery profiles.
-- `examples/languages/` — real source examples across the supported language catalog.
-- `tooling/go/` — Go-based language registry utilities and tests.
-- `engines/` — C++, C#, Swift, Kotlin, Dart, Elixir and Haskell subsystems.
-- `services/` — Java task engine and SQL persistence schema.
-- `tools/` — Python audits and Ruby release tooling.
-- `integrations/` — PHP registry integration.
-- `automation/` — PowerShell and POSIX shell release checks.
-- `docs/polyglot-architecture.md` — responsibilities of each implementation language.
-- `.github/workflows/` — independent CI, security, engine and release checks.
+## Project status
+
+The repository is under active development. Editor language recognition, native filesystem operations, VSIX package management, and the first standalone language package are present. Full language-server execution, debugging, process supervision, and extension-code execution are not yet complete.
+
+## Repository map
+
+- src/ — desktop interface and Monaco editor.
+- src-tauri/ — native desktop shell and Rust commands.
+- packages/ — reusable libraries; the first standalone package is @smm2318/language-core.
+- crates/ — reusable Rust components.
+- languages/ — language catalog and toolchain profiles.
+- examples/languages/ — source examples.
+- engines/, services/, tools/, integrations/ — bounded polyglot utilities.
+- automation/ — Windows and Unix automation.
+- docs/ — project handbook and engineering guides.
+- .github/workflows/ — CI, package, security, and release automation.
 
 ## Language support
 
-The editor catalog contains 59 language and source-format entries. The repository itself contains real implementation or automation code in TypeScript, Rust, Go, C++, Python, Java, C#, Swift, Kotlin, Dart, Elixir, Haskell, PHP, Ruby, PowerShell, POSIX shell and SQL. These source modules have bounded responsibilities and dedicated checks. External compilers and language servers are not bundled or installed automatically.
+The editor catalog includes 59 language and source-format entries. The repository also contains implementation or automation code in TypeScript, Rust, Go, C++, Python, Java, C#, Swift, Kotlin, Dart, Elixir, Haskell, PHP, Ruby, PowerShell, POSIX shell, and SQL.
 
-GitHub's Languages panel is calculated separately by Linguist. The root .gitattributes marks recognized source extensions as detectable and excludes generated build output. See docs/github-language-detection.md.
+Editor recognition and syntax highlighting do not imply that a compiler, debugger, language server, or runtime is bundled. See [Language Support](docs/language-support.md) and [Polyglot Architecture](docs/polyglot-architecture.md).
 
-## Development
+## Getting started
 
-Requirements: Node.js, npm and Rust for the native desktop build.
+See [Getting Started](docs/getting-started.md) for prerequisites and setup, [Development](docs/development.md) for workflows, and [Testing](docs/testing.md) for validation commands.
 
-Run npm install, npm run dev, npm run validate:architecture, npm run validate:languages, npm run build and npm run tauri build as needed.
+## Documentation
+
+Start at [docs/README.md](docs/README.md).
+
+## First package
+
+The first independently buildable library is [@smm2318/language-core](packages/language-core/README.md), providing language metadata, filename detection, capability checks, snippets, and optional Monaco registration.
+
+## License
+
+NEXUS Studio is dual-licensed under **MIT OR Apache-2.0**. The existing MIT license is retained in [LICENSE](LICENSE); Apache License 2.0 is provided in [LICENSE-APACHE](LICENSE-APACHE). You may choose either license, subject to its terms.
 
 ## Current limitations
 
-The editor can recognize and tokenize many languages, but full semantic diagnostics, debugger integrations, language-server execution and secure native process supervision are separate milestones. Toolchain profiles describe how tools may be discovered; they do not execute arbitrary commands by themselves.
+Full semantic diagnostics, debugger integrations, language-server execution, supervised native process execution, and a compatible extension host are separate milestones. Toolchain profiles describe discovery metadata; they do not execute arbitrary commands by themselves.
