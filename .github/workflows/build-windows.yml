@@ -66,13 +66,21 @@ jobs:
           $handle = $bitmap.GetHicon()
           $icon = [System.Drawing.Icon]::FromHandle($handle)
           $stream = [System.IO.File]::Create("src-tauri/icons/icon.ico")
-          $icon.Save($stream)
-          $stream.Dispose()
-          $icon.Dispose()
-          $graphics.Dispose()
-          $bitmap.Dispose()
-          $font.Dispose()
-          $accent.Dispose()
+          try {
+            $icon.Save($stream)
+          }
+          finally {
+            $stream.Dispose()
+            $icon.Dispose()
+            $graphics.Dispose()
+            $bitmap.Dispose()
+            $font.Dispose()
+            $accent.Dispose()
+          }
+          if (-not (Test-Path "src-tauri/icons/icon.ico") -or (Get-Item "src-tauri/icons/icon.ico").Length -lt 100) {
+            throw "Windows icon generation failed: icon.ico is missing or invalid."
+          }
+          Write-Host "Generated Windows icon: src-tauri/icons/icon.ico ($((Get-Item 'src-tauri/icons/icon.ico').Length) bytes)"
 
       - name: Build Windows desktop installers
         run: npm run tauri build
