@@ -50,7 +50,7 @@ if (missing.length) {
   process.exit(1);
 }
 const firstPackage = JSON.parse(readFileSync("packages/language-core/package.json", "utf8"));
-if (firstPackage.name !== "@nexus-studio/language-core" || firstPackage.version !== "0.1.0") {
+if (firstPackage.name !== "@smm2318/language-core" || firstPackage.version !== "0.1.0") {
   throw new Error("The first NEXUS package must have its expected name and version");
 }
 const registry = JSON.parse(readFileSync("languages/registry.json", "utf8"));
