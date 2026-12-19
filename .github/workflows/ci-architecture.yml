@@ -2,7 +2,7 @@ name: NEXUS - Architecture
 on:
   push:
     branches: [main]
-    paths: ["packages/**", "crates/**", "languages/**", "examples/**", "docs/**", "tooling/validate-architecture.mjs", ".github/workflows/ci-architecture.yml"]
+    paths: ["packages/**", "crates/**", "languages/**", "examples/**", "docs/**", "engines/**", "services/**", "tools/**", "integrations/**", "automation/**", "tooling/validate-architecture.mjs", ".github/workflows/ci-architecture.yml"]
   pull_request:
     paths: ["packages/**", "crates/**", "languages/**", "examples/**", "docs/**", "tooling/validate-architecture.mjs"]
   workflow_dispatch:
