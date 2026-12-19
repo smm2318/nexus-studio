@@ -1,0 +1,24 @@
+name: NEXUS - TypeScript Frontend
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "packages/**", "package.json", "vite.config.ts", "tsconfig.json", ".github/workflows/ci-typescript.yml"]
+  pull_request:
+    paths: ["src/**", "packages/**", "package.json", "vite.config.ts", "tsconfig.json"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Validate architecture
+        run: node tooling/validate-architecture.mjs
+      - name: Build frontend
+        run: npm run build
