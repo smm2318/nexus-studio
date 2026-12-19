@@ -4,20 +4,20 @@ NEXUS Studio is a Windows-first native IDE built with React, TypeScript, Vite, M
 
 ## Project status
 
-The repository is under active development. Editor language recognition, native filesystem operations, VSIX package management, and the first standalone language package are present. Full language-server execution, debugging, process supervision, and extension-code execution are not yet complete.
+The repository is under active development. Editor language recognition, native filesystem operations, VSIX package management, and two standalone TypeScript packages are present. Full language-server execution, debugging, process supervision, and extension-code execution are not yet complete.
 
 ## Repository map
 
-- src/ — desktop interface and Monaco editor.
-- src-tauri/ — native desktop shell and Rust commands.
-- packages/ — reusable libraries; the first standalone package is @smm2318/language-core.
-- crates/ — reusable Rust components.
-- languages/ — language catalog and toolchain profiles.
-- examples/languages/ — source examples.
-- engines/, services/, tools/, integrations/ — bounded polyglot utilities.
-- automation/ — Windows and Unix automation.
-- docs/ — project handbook and engineering guides.
-- .github/workflows/ — CI, package, security, and release automation.
+- `src/` — desktop interface and Monaco editor.
+- `src-tauri/` — native desktop shell and Rust commands.
+- `packages/` — reusable libraries: `@smm2318/language-core` and `@smm2318/workspace-core`.
+- `crates/` — reusable Rust components.
+- `languages/` — language catalog and toolchain profiles.
+- `examples/languages/` — source examples.
+- `engines/`, `services/`, `tools/`, `integrations/` — bounded polyglot utilities.
+- `automation/` — Windows and Unix automation.
+- `docs/` — project handbook and engineering guides.
+- `.github/workflows/` — CI, package, security, and release automation.
 
 ## Language support
 
@@ -33,9 +33,10 @@ See [Getting Started](docs/getting-started.md) for prerequisites and setup, [Dev
 
 Start at [docs/README.md](docs/README.md). For AI-assisted issue fixes and pull-request reviews, see [GitHub Copilot agents](docs/copilot-agents.md).
 
-## First package
+## Reusable packages
 
-The first independently buildable library is [@smm2318/language-core](packages/language-core/README.md), providing language metadata, filename detection, capability checks, snippets, and optional Monaco registration.
+- [@smm2318/language-core](packages/language-core/README.md) — language metadata, filename detection, capability checks, snippets, and optional Monaco registration.
+- [@smm2318/workspace-core](packages/workspace-core/README.md) — portable workspace paths, safe entry validation, file-tree construction, statistics, and project manifests.
 
 ## License
 
