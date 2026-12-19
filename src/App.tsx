@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
+import Editor from "@monaco-editor/react";
 import {
   Activity, AppWindow, ArrowDown, ArrowLeft, ArrowRight, Bell, Braces, Bug,
   Check, ChevronDown, ChevronRight, CircleHelp, Code2, Command, Copy,
@@ -11,13 +12,13 @@ import {
   Zap
 } from "lucide-react";
 
-type Language = "TypeScript" | "Rust" | "C#" | "Python" | "C++";
+type Language = string;
 type ProjectFile = { name: string; language: Language; content: string; icon: "code" | "json" | "file" };
 type TreeFolder = { name: string; children: (TreeFolder | ProjectFile)[] };
 type NativeEntry = { name: string; relative_path: string; is_directory: boolean; extension: string | null };
 type NativeTreeNode = NativeEntry & { children?: NativeTreeNode[] };
 
-const samples: Record<Language, string> = {
+const samples: Record<string, string> = {
   TypeScript: 'import { createApp } from "./core/app";\n\nconst app = createApp({\n  name: "NEXUS",\n  version: "0.1.0",\n});\n\napp.start();',
   Rust: 'fn main() {\n    let app_name = "NEXUS";\n    let version = "0.1.0";\n\n    println!("{} v{} is ready!", app_name, version);\n}',
   "C#": 'using System;\n\nnamespace NexusStudio;\n\nclass Program\n{\n    static void Main()\n    {\n        Console.WriteLine("NEXUS Studio is ready!");\n    }\n}',
@@ -34,7 +35,7 @@ const initialFiles: ProjectFile[] = [
   { name: "vite.config.ts", language: "TypeScript", content: 'import { defineConfig } from "vite";\nimport react from "@vitejs/plugin-react";\n\nexport default defineConfig({\n  plugins: [react()],\n  clearScreen: false,\n  server: { strictPort: true, port: 1420 },\n});', icon: "code" }
 ];
 
-const languageFiles: Record<Language, string> = {
+const languageFiles: Record<string, string> = {
   TypeScript: "main.ts", Rust: "main.rs", "C#": "Program.cs", Python: "main.py", "C++": "main.cpp"
 };
 
@@ -103,13 +104,37 @@ export default function App() {
   }
 
   function languageFromPath(path: string): Language {
-    const ext = path.split(".").pop()?.toLowerCase();
-    if (ext === "rs") return "Rust";
-    if (ext === "cs") return "C#";
-    if (ext === "py") return "Python";
-    if (ext === "cpp" || ext === "cc" || ext === "cxx" || ext === "h" || ext === "hpp") return "C++";
-    return "TypeScript";
+    const ext = path.split(".").pop()?.toLowerCase() ?? "";
+    const byExtension: Record<string, string> = {
+      ts: "TypeScript", tsx: "TypeScript", js: "JavaScript", jsx: "JavaScript", mjs: "JavaScript", cjs: "JavaScript",
+      rs: "Rust", cs: "C#", py: "Python", pyw: "Python", cpp: "C++", cc: "C++", cxx: "C++", h: "C++", hpp: "C++",
+      c: "C", go: "Go", java: "Java", kt: "Kotlin", kts: "Kotlin", swift: "Swift", php: "PHP", rb: "Ruby",
+      lua: "Lua", dart: "Dart", scala: "Scala", sh: "Shell", bash: "Shell", zsh: "Shell", ps1: "PowerShell",
+      sql: "SQL", html: "HTML", htm: "HTML", css: "CSS", scss: "SCSS", less: "Less", json: "JSON",
+      jsonc: "JSON with Comments", xml: "XML", yaml: "YAML", yml: "YAML", md: "Markdown", mdx: "MDX",
+      vue: "Vue", svelte: "HTML", dockerfile: "Dockerfile", toml: "TOML", ini: "INI", graphql: "GraphQL",
+      gql: "GraphQL", proto: "Protocol Buffers", diff: "Diff", txt: "Plain Text", sqlx: "SQL"
+    };
+    return byExtension[ext] ?? "Plain Text";
   }
+
+  const editorLanguageId: Record<string, string> = {
+    "TypeScript": "typescript", "JavaScript": "javascript", "Rust": "rust", "C#": "csharp",
+    "C++": "cpp", "C": "c", "Python": "python", "Go": "go", "Java": "java", "Kotlin": "kotlin",
+    "Swift": "swift", "PHP": "php", "Ruby": "ruby", "Lua": "lua", "Dart": "dart", "Scala": "scala",
+    "Shell": "shell", "PowerShell": "powershell", "SQL": "sql", "HTML": "html", "CSS": "css",
+    "SCSS": "scss", "Less": "less", "JSON": "json", "JSON with Comments": "json", "XML": "xml",
+    "YAML": "yaml", "Markdown": "markdown", "MDX": "markdown", "Vue": "html", "Dockerfile": "dockerfile",
+    "TOML": "ini", "INI": "ini", "GraphQL": "graphql", "Protocol Buffers": "protobuf", "Diff": "diff",
+    "Plain Text": "plaintext"
+  };
+
+  const languageOptions = [
+    "TypeScript", "JavaScript", "Python", "Rust", "C", "C++", "C#", "Go", "Java", "Kotlin", "Swift",
+    "PHP", "Ruby", "Dart", "Lua", "Scala", "Shell", "PowerShell", "SQL", "HTML", "CSS", "SCSS", "Less",
+    "JSON", "JSON with Comments", "XML", "YAML", "Markdown", "MDX", "Vue", "Dockerfile", "TOML", "INI",
+    "GraphQL", "Protocol Buffers", "Diff", "Plain Text"
+  ];
 
   async function openNativeFile(node: NativeTreeNode) {
     if (!projectRoot) return;
@@ -222,7 +247,7 @@ export default function App() {
     if (existing) {
       openFile(name);
     } else {
-      const created: ProjectFile = { name, language: next, content: samples[next], icon: "code" };
+      const created: ProjectFile = { name, language: next, content: samples[next] ?? `// Start coding in ${next}\n`, icon: "code" };
       setFiles((items) => [...items, created]);
       setOpenTabs((items) => [...items, name]);
       setActiveFile(name);
@@ -239,7 +264,7 @@ export default function App() {
       return;
     }
     const ext = name.split(".").pop()?.toLowerCase();
-    const nextLanguage: Language = ext === "py" ? "Python" : ext === "rs" ? "Rust" : ext === "cs" ? "C#" : ext === "cpp" || ext === "cc" ? "C++" : "TypeScript";
+    const nextLanguage: Language = languageFromPath(name);
     const file: ProjectFile = { name, language: nextLanguage, content: "", icon: name.endsWith(".json") ? "json" : "code" };
     setFiles((items) => [...items, file]);
     setOpenTabs((items) => [...items, name]);
@@ -392,12 +417,44 @@ export default function App() {
           <div className="tab-list">{openTabs.map((tab) => <button key={tab} className={activeFile === tab ? "editor-tab active" : "editor-tab"} onClick={() => openFile(tab)}><FileCode2 size={14} /><span>{tab}</span>{isDirty && activeFile === tab && <span className="tab-unsaved" />}<span className="tab-close" onClick={(e) => { e.stopPropagation(); closeTab(tab); }}><X size={12} /></span></button>)}</div>
           <div className="tab-tools"><button title="Split editor"><LayoutGrid size={14} /></button><button title="More"><MoreHorizontal size={15} /></button></div>
         </div>
-        <div className="editor-toolbar"><div className="language-select"><Braces size={14} /><select value={language} onChange={(e) => changeLanguage(e.target.value as Language)}>{(["TypeScript", "Rust", "C#", "Python", "C++"] as Language[]).map((lang) => <option key={lang}>{lang}</option>)}</select><ChevronDown size={12} /></div><div className="editor-toolbar-right"><span><ShieldCheck size={13} /> {projectRoot ? "Local project" : "Preview workspace"}</span><button title="Save file" onClick={saveNativeFile} disabled={!projectRoot || isSaving}><Check size={14} /></button><button title="Copy code" onClick={() => setNotice("Use Ctrl+A and Ctrl+C inside the editor to copy code.")}><Copy size={14} /></button><button title="Expand editor" onClick={() => setNotice("Zen mode is coming soon.")}><Maximize2 size={14} /></button></div></div>
+        <div className="editor-toolbar"><div className="language-select"><Braces size={14} /><select value={language} onChange={(e) => changeLanguage(e.target.value as Language)}>{languageOptions.map((lang) => <option key={lang}>{lang}</option>)}</select><ChevronDown size={12} /></div><div className="editor-toolbar-right"><span><ShieldCheck size={13} /> {projectRoot ? "Local project" : "Preview workspace"}</span><button title="Save file" onClick={saveNativeFile} disabled={!projectRoot || isSaving}><Check size={14} /></button><button title="Copy code" onClick={() => setNotice("Use Ctrl+A and Ctrl+C inside the editor to copy code.")}><Copy size={14} /></button><button title="Expand editor" onClick={() => setNotice("Zen mode is coming soon.")}><Maximize2 size={14} /></button></div></div>
         <div className="code-editor">
-          {currentFile ? <>
-            <div className="line-gutter">{currentFile.content.split("\n").map((_, index) => <span key={index} className={index === 0 ? "current-line" : ""}>{index + 1}</span>)}</div>
-            <textarea spellCheck={false} aria-label="Code editor" value={currentFile.content} onChange={(e) => updateCode(e.target.value)} />
-          </> : <div className="empty-editor"><Code2 size={34} /><h2>Welcome to NEXUS</h2><p>Choose a file from Explorer to start editing.</p><button onClick={() => setAddingFile(true)}><Plus size={14} /> Create a file</button></div>}
+          {currentFile ? <div className="monaco-editor-host">
+            <Editor
+              height="100%"
+              language={editorLanguageId[currentFile.language] ?? "plaintext"}
+              value={currentFile.content}
+              onChange={(value) => updateCode(value ?? "")}
+              theme="vs-dark"
+              options={{
+                automaticLayout: true,
+                minimap: { enabled: false },
+                fontFamily: 'Consolas, "Courier New", monospace',
+                fontSize: 13,
+                lineHeight: 22,
+                tabSize: 4,
+                insertSpaces: true,
+                scrollBeyondLastLine: false,
+                wordWrap: "off",
+                renderLineHighlight: "all",
+                bracketPairColorization: { enabled: true },
+                guides: { indentation: true, bracketPairs: true },
+                folding: true,
+                foldingHighlight: true,
+                matchBrackets: "always",
+                formatOnPaste: true,
+                formatOnType: true,
+                quickSuggestions: true,
+                suggestOnTriggerCharacters: true,
+                parameterHints: { enabled: true },
+                smoothScrolling: false,
+                stickyScroll: { enabled: false },
+                padding: { top: 12, bottom: 12 },
+                scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10, alwaysConsumeMouseWheel: false },
+                accessibilitySupport: "auto"
+              }}
+            />
+          </div> : <div className="empty-editor"><Code2 size={34} /><h2>Welcome to NEXUS</h2><p>Choose a file from Explorer to start editing.</p><button onClick={() => setAddingFile(true)}><Plus size={14} /> Create a file</button></div>}
         </div>
         <div className="bottom-panel" style={{ height: bottomOpen ? 220 : 36 }}>
           <div className="bottom-tabs">
