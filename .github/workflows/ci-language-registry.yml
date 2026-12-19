@@ -1,0 +1,27 @@
+name: NEXUS - Language Registry
+on:
+  push:
+    branches: [main]
+    paths: ["languages/**", ".github/workflows/ci-language-registry.yml"]
+  pull_request:
+    paths: ["languages/**"]
+  workflow_dispatch:
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate language catalog
+        run: |
+          node --input-type=module -e '
+          import fs from "node:fs";
+          const data = JSON.parse(fs.readFileSync("languages/registry.json", "utf8"));
+          if (!Array.isArray(data.languages) || data.languages.length < 30) throw new Error("Expected at least 30 languages");
+          const ids = new Set();
+          for (const item of data.languages) {
+            if (!item.id || !item.name || !item.monacoId || !Array.isArray(item.extensions)) throw new Error("Invalid language entry");
+            if (ids.has(item.id)) throw new Error("Duplicate language id: " + item.id);
+            ids.add(item.id);
+          }
+          console.log("Validated " + ids.size + " language definitions");
+          '

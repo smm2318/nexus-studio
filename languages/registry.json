@@ -1,0 +1,586 @@
+{
+  "schemaVersion": 1,
+  "description": "NEXUS language capability registry. Syntax highlighting may be available before language-server or runtime integration.",
+  "languages": [
+    {
+      "id": "typescript",
+      "name": "TypeScript",
+      "extensions": [
+        "ts",
+        "tsx"
+      ],
+      "monacoId": "typescript",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "extensions": [
+        "js",
+        "jsx",
+        "mjs",
+        "cjs"
+      ],
+      "monacoId": "javascript",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "extensions": [
+        "py",
+        "pyw"
+      ],
+      "monacoId": "python",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "extensions": [
+        "rs"
+      ],
+      "monacoId": "rust",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "csharp",
+      "name": "C#",
+      "extensions": [
+        "cs"
+      ],
+      "monacoId": "csharp",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "cpp",
+      "name": "C++",
+      "extensions": [
+        "cpp",
+        "cc",
+        "cxx",
+        "hpp",
+        "h"
+      ],
+      "monacoId": "cpp",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "extensions": [
+        "c",
+        "h"
+      ],
+      "monacoId": "c",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "extensions": [
+        "go"
+      ],
+      "monacoId": "go",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "java",
+      "name": "Java",
+      "extensions": [
+        "java"
+      ],
+      "monacoId": "java",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "kotlin",
+      "name": "Kotlin",
+      "extensions": [
+        "kt",
+        "kts"
+      ],
+      "monacoId": "kotlin",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "swift",
+      "name": "Swift",
+      "extensions": [
+        "swift"
+      ],
+      "monacoId": "swift",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "php",
+      "name": "PHP",
+      "extensions": [
+        "php"
+      ],
+      "monacoId": "php",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "ruby",
+      "name": "Ruby",
+      "extensions": [
+        "rb"
+      ],
+      "monacoId": "ruby",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "lua",
+      "name": "Lua",
+      "extensions": [
+        "lua"
+      ],
+      "monacoId": "lua",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "extensions": [
+        "dart"
+      ],
+      "monacoId": "dart",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "scala",
+      "name": "Scala",
+      "extensions": [
+        "scala"
+      ],
+      "monacoId": "scala",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "shell",
+      "name": "Shell",
+      "extensions": [
+        "sh",
+        "bash",
+        "zsh"
+      ],
+      "monacoId": "shell",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "powershell",
+      "name": "PowerShell",
+      "extensions": [
+        "ps1",
+        "psm1"
+      ],
+      "monacoId": "powershell",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "sql",
+      "name": "SQL",
+      "extensions": [
+        "sql"
+      ],
+      "monacoId": "sql",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "html",
+      "name": "HTML",
+      "extensions": [
+        "html",
+        "htm"
+      ],
+      "monacoId": "html",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "css",
+      "name": "CSS",
+      "extensions": [
+        "css"
+      ],
+      "monacoId": "css",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "scss",
+      "name": "SCSS",
+      "extensions": [
+        "scss"
+      ],
+      "monacoId": "scss",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "less",
+      "name": "Less",
+      "extensions": [
+        "less"
+      ],
+      "monacoId": "less",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "json",
+      "name": "JSON",
+      "extensions": [
+        "json",
+        "jsonc"
+      ],
+      "monacoId": "json",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "xml",
+      "name": "XML",
+      "extensions": [
+        "xml"
+      ],
+      "monacoId": "xml",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "yaml",
+      "name": "YAML",
+      "extensions": [
+        "yaml",
+        "yml"
+      ],
+      "monacoId": "yaml",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "markdown",
+      "name": "Markdown",
+      "extensions": [
+        "md",
+        "mdx"
+      ],
+      "monacoId": "markdown",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "vue",
+      "name": "Vue",
+      "extensions": [
+        "vue"
+      ],
+      "monacoId": "vue",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "svelte",
+      "name": "Svelte",
+      "extensions": [
+        "svelte"
+      ],
+      "monacoId": "html",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "dockerfile",
+      "name": "Dockerfile",
+      "extensions": [
+        "dockerfile"
+      ],
+      "monacoId": "dockerfile",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "toml",
+      "name": "TOML",
+      "extensions": [
+        "toml"
+      ],
+      "monacoId": "ini",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "ini",
+      "name": "INI",
+      "extensions": [
+        "ini"
+      ],
+      "monacoId": "ini",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "graphql",
+      "name": "GraphQL",
+      "extensions": [
+        "graphql",
+        "gql"
+      ],
+      "monacoId": "graphql",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "protobuf",
+      "name": "Protocol Buffers",
+      "extensions": [
+        "proto"
+      ],
+      "monacoId": "protobuf",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "makefile",
+      "name": "Makefile",
+      "extensions": [
+        "makefile"
+      ],
+      "monacoId": "makefile",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "extensions": [
+        "r"
+      ],
+      "monacoId": "r",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "elixir",
+      "name": "Elixir",
+      "extensions": [
+        "ex",
+        "exs"
+      ],
+      "monacoId": "elixir",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "erlang",
+      "name": "Erlang",
+      "extensions": [
+        "erl",
+        "hrl"
+      ],
+      "monacoId": "erlang",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "haskell",
+      "name": "Haskell",
+      "extensions": [
+        "hs"
+      ],
+      "monacoId": "haskell",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "ocaml",
+      "name": "OCaml",
+      "extensions": [
+        "ml",
+        "mli"
+      ],
+      "monacoId": "ocaml",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "clojure",
+      "name": "Clojure",
+      "extensions": [
+        "clj",
+        "cljs",
+        "cljc"
+      ],
+      "monacoId": "clojure",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "fsharp",
+      "name": "F#",
+      "extensions": [
+        "fs",
+        "fsi",
+        "fsx"
+      ],
+      "monacoId": "fsharp",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "julia",
+      "name": "Julia",
+      "extensions": [
+        "jl"
+      ],
+      "monacoId": "julia",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "perl",
+      "name": "Perl",
+      "extensions": [
+        "pl",
+        "pm"
+      ],
+      "monacoId": "perl",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "groovy",
+      "name": "Groovy",
+      "extensions": [
+        "groovy"
+      ],
+      "monacoId": "groovy",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "objective-c",
+      "name": "Objective-C",
+      "extensions": [
+        "m",
+        "mm"
+      ],
+      "monacoId": "objective-c",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "assembly",
+      "name": "Assembly",
+      "extensions": [
+        "asm",
+        "s"
+      ],
+      "monacoId": "asm",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "wasm",
+      "name": "WebAssembly",
+      "extensions": [
+        "wat"
+      ],
+      "monacoId": "wat",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "diff",
+      "name": "Diff",
+      "extensions": [
+        "diff",
+        "patch"
+      ],
+      "monacoId": "diff",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "plaintext",
+      "name": "Plain Text",
+      "extensions": [
+        "txt"
+      ],
+      "monacoId": "plaintext",
+      "support": [
+        "syntax"
+      ]
+    }
+  ]
+}

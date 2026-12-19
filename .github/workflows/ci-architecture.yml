@@ -1,0 +1,16 @@
+name: NEXUS - Architecture
+on:
+  push:
+    branches: [main]
+    paths: ["packages/**", "crates/**", "tooling/validate-architecture.mjs", ".github/workflows/ci-architecture.yml"]
+  pull_request:
+    paths: ["packages/**", "crates/**", "tooling/validate-architecture.mjs"]
+  workflow_dispatch:
+jobs:
+  architecture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tooling/validate-architecture.mjs

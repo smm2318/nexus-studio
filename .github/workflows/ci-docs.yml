@@ -1,0 +1,19 @@
+name: NEXUS - Documentation
+on:
+  push:
+    branches: [main]
+    paths: ["README.md", "docs/**", ".github/workflows/ci-docs.yml"]
+  pull_request:
+    paths: ["README.md", "docs/**"]
+  workflow_dispatch:
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check architecture documentation
+        run: |
+          test -s docs/architecture.md
+          grep -q "Language support levels" docs/architecture.md
+          grep -q "Parallel automation" docs/architecture.md
+          grep -q "packages/extension-sdk" docs/architecture.md
