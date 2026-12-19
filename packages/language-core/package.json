@@ -1,5 +1,5 @@
 {
-  "name": "@nexus-studio/language-core",
+  "name": "@smm2318/language-core",
   "version": "0.1.0",
   "description": "Language metadata, filename detection and capability utilities for NEXUS Studio.",
   "license": "MIT",
