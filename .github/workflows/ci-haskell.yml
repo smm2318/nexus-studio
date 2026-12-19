@@ -1,0 +1,25 @@
+name: NEXUS - Haskell Engine
+on:
+  push:
+    branches: [main]
+    paths: ["engines/haskell/**", ".github/workflows/ci-haskell.yml"]
+  pull_request:
+    paths: ["engines/haskell/**", ".github/workflows/ci-haskell.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  haskell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: haskell-actions/setup@v2
+        with:
+          ghc-version: "9.10"
+          cabal-version: "3.12"
+      - name: Build
+        working-directory: engines/haskell
+        run: cabal build all
+      - name: Run registry validator
+        working-directory: engines/haskell
+        run: cabal run nexus-registry
