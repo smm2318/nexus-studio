@@ -10,7 +10,8 @@
     "tauri": "tauri",
     "validate:architecture": "node tooling/validate-architecture.mjs",
     "validate:languages": "node tooling/validate-language-samples.mjs",
-    "check:project": "npm run validate:architecture && npm run validate:languages && npm run build"
+    "check:project": "npm run test && npm run validate:architecture && npm run validate:languages && npm run build",
+    "test": "node --test tests/languages/registry.test.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
