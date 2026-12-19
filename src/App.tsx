@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import Editor, { loader } from "@monaco-editor/react";
 import * as monaco from "monaco-editor";
-import { registerNexusLanguages } from "../packages/language-core/src/monaco";
+import { registerNexusLanguages } from "@nexus-studio/language-core/monaco";
 
 // Bundle Monaco locally so the editor works without a CDN or network connection.
 loader.config({ monaco });
