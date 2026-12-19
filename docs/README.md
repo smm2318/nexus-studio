@@ -15,6 +15,7 @@ Start with [Getting Started](getting-started.md).
 - [Language support](language-support.md)
 - [Extensions](extensions.md)
 - [Packages](packages.md)
+- [Licensing](licensing.md)
 
 ## Project operations
 - [Release process](release-process.md)
