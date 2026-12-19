@@ -6,6 +6,7 @@ on:
   pull_request:
     paths: ["engines/kotlin/**", ".github/workflows/ci-kotlin.yml"]
   workflow_dispatch:
+# Kotlin compiler is installed only on the hosted runner.
 permissions:
   contents: read
 jobs:
