@@ -2,9 +2,9 @@ name: NEXUS - Frontend
 on:
   push:
     branches: [main]
-    paths: ["src/**", "package.json", "vite.config.ts", "tsconfig.json", ".github/workflows/ci-frontend.yml"]
+    paths: ["src/**", "packages/language-core/**", "package.json", "vite.config.ts", "tsconfig.json", ".github/workflows/ci-frontend.yml"]
   pull_request:
-    paths: ["src/**", "package.json", "vite.config.ts", "tsconfig.json"]
+    paths: ["src/**", "packages/language-core/**", "package.json", "vite.config.ts", "tsconfig.json"]
   workflow_dispatch:
 concurrency:
   group: frontend-${{ github.ref }}
