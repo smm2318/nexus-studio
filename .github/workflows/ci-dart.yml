@@ -1,0 +1,27 @@
+name: NEXUS - Dart Engine
+on:
+  push:
+    branches: [main]
+    paths: ["engines/dart/**", ".github/workflows/ci-dart.yml"]
+  pull_request:
+    paths: ["engines/dart/**", ".github/workflows/ci-dart.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - name: Resolve dependencies
+        working-directory: engines/dart
+        run: dart pub get
+      - name: Analyze
+        working-directory: engines/dart
+        run: dart analyze --fatal-infos
+      - name: Test
+        working-directory: engines/dart
+        run: dart test
