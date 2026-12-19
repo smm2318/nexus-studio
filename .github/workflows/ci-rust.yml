@@ -16,6 +16,36 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with: { components: rustfmt }
+      - name: Generate Windows application icon required by Tauri
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "src-tauri/icons" | Out-Null
+          Add-Type -AssemblyName System.Drawing
+          $bitmap = New-Object System.Drawing.Bitmap 256, 256
+          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+          $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+          $graphics.Clear([System.Drawing.Color]::FromArgb(30, 30, 30))
+          $accent = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(0, 122, 204))
+          $font = New-Object System.Drawing.Font("Segoe UI", 150, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+          $format = New-Object System.Drawing.StringFormat
+          $format.Alignment = [System.Drawing.StringAlignment]::Center
+          $format.LineAlignment = [System.Drawing.StringAlignment]::Center
+          $graphics.DrawString("N", $font, $accent, (New-Object System.Drawing.RectangleF(0, 0, 256, 256)), $format)
+          $handle = $bitmap.GetHicon()
+          $icon = [System.Drawing.Icon]::FromHandle($handle)
+          $stream = [System.IO.File]::Create("src-tauri/icons/icon.ico")
+          try { $icon.Save($stream) }
+          finally {
+            $stream.Dispose()
+            $icon.Dispose()
+            $graphics.Dispose()
+            $bitmap.Dispose()
+            $font.Dispose()
+            $accent.Dispose()
+          }
+          if (-not (Test-Path "src-tauri/icons/icon.ico") -or (Get-Item "src-tauri/icons/icon.ico").Length -lt 100) {
+            throw "Windows icon generation failed."
+          }
       - run: cargo fmt --manifest-path src-tauri/Cargo.toml
       - run: cargo check --manifest-path src-tauri/Cargo.toml
       - run: cargo fmt --manifest-path crates/nexus-core/Cargo.toml
