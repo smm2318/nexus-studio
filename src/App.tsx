@@ -215,7 +215,13 @@ export default function App() {
       sql: "SQL", html: "HTML", htm: "HTML", css: "CSS", scss: "SCSS", less: "Less", json: "JSON",
       jsonc: "JSON with Comments", xml: "XML", yaml: "YAML", yml: "YAML", md: "Markdown", mdx: "MDX",
       vue: "Vue", svelte: "HTML", dockerfile: "Dockerfile", toml: "TOML", ini: "INI", graphql: "GraphQL",
-      gql: "GraphQL", proto: "Protocol Buffers", diff: "Diff", txt: "Plain Text", sqlx: "SQL"
+      gql: "GraphQL", proto: "Protocol Buffers", diff: "Diff", txt: "Plain Text", sqlx: "SQL",
+      mm: "Objective-C", asm: "Assembly", s: "Assembly", wat: "WebAssembly Text", pl: "Perl", pm: "Perl",
+      groovy: "Groovy", gradle: "Groovy", fs: "F#", fsi: "F#", fsx: "F#", jl: "Julia", ml: "OCaml",
+      mli: "OCaml", hs: "Haskell", lhs: "Haskell", clj: "Clojure", cljs: "Clojure", cljc: "Clojure",
+      erl: "Erlang", hrl: "Erlang", ex: "Elixir", exs: "Elixir", r: "R", f: "Fortran", for: "Fortran",
+      f90: "Fortran", f95: "Fortran", zig: "Zig", nim: "Nim", cr: "Crystal", sol: "Solidity",
+      v: "Verilog", vh: "Verilog", vhd: "VHDL", vhdl: "VHDL", matlab: "MATLAB"
     };
     return byExtension[ext] ?? "Plain Text";
   }
@@ -228,14 +234,20 @@ export default function App() {
     "SCSS": "scss", "Less": "less", "JSON": "json", "JSON with Comments": "json", "XML": "xml",
     "YAML": "yaml", "Markdown": "markdown", "MDX": "markdown", "Vue": "html", "Dockerfile": "dockerfile",
     "TOML": "ini", "INI": "ini", "GraphQL": "graphql", "Protocol Buffers": "protobuf", "Diff": "diff",
-    "Plain Text": "plaintext"
+    "Objective-C": "objective-c", "Assembly": "assembly", "WebAssembly Text": "wasm", "Perl": "perl",
+    "Groovy": "groovy", "F#": "fsharp", "Julia": "julia", "OCaml": "ocaml", "Haskell": "haskell",
+    "Clojure": "clojure", "Erlang": "erlang", "Elixir": "elixir", "R": "r", "MATLAB": "matlab",
+    "Fortran": "fortran", "Zig": "zig", "Nim": "nim", "Crystal": "crystal", "Solidity": "solidity",
+    "Verilog": "verilog", "VHDL": "vhdl", "Plain Text": "plaintext"
   };
 
   const languageOptions = [
     "TypeScript", "JavaScript", "Python", "Rust", "C", "C++", "C#", "Go", "Java", "Kotlin", "Swift",
     "PHP", "Ruby", "Dart", "Lua", "Scala", "Shell", "PowerShell", "SQL", "HTML", "CSS", "SCSS", "Less",
-    "JSON", "JSON with Comments", "XML", "YAML", "Markdown", "MDX", "Vue", "Dockerfile", "TOML", "INI",
-    "GraphQL", "Protocol Buffers", "Diff", "Plain Text"
+    "JSON", "JSON with Comments", "XML", "YAML", "Markdown", "MDX", "Vue", "Svelte", "Dockerfile", "TOML", "INI",
+    "GraphQL", "Protocol Buffers", "Diff", "Objective-C", "Assembly", "WebAssembly Text", "Perl", "Groovy",
+    "F#", "Julia", "OCaml", "Haskell", "Clojure", "Erlang", "Elixir", "R", "MATLAB", "Fortran", "Zig",
+    "Nim", "Crystal", "Solidity", "Verilog", "VHDL", "Plain Text"
   ];
 
   async function openNativeFile(node: NativeTreeNode) {
