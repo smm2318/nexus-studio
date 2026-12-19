@@ -528,7 +528,6 @@
       "id": "objective-c",
       "name": "Objective-C",
       "extensions": [
-        "m",
         "mm"
       ],
       "monacoId": "objective-c",
