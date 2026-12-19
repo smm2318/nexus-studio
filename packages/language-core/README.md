@@ -2,14 +2,7 @@
 
 The first independently buildable package in the NEXUS Studio ecosystem.
 
-It provides small, platform-neutral utilities for:
-- defining language support metadata;
-- normalizing file extensions;
-- detecting a language from a filename;
-- checking whether a language provides requested capabilities;
-- validating language definitions;
-- accessing starter code snippets;
-- registering additional Monarch syntax tokenizers in Monaco Editor.
+It provides platform-neutral utilities for language metadata, extension normalization, filename detection, capability checks, definition validation, starter snippets, and optional Monaco Monarch registration.
 
 ## Install
 
@@ -46,24 +39,24 @@ const missing = language
 
 ## Optional Monaco integration
 
-The `./monaco` subpath exports `registerNexusLanguages(monaco)`. If you use it, install `monaco-editor` in your application as an optional peer dependency. The core language metadata and filename helpers do not require Monaco at runtime.
+The ./monaco subpath exports registerNexusLanguages(monaco). Install monaco-editor in your application when using this optional integration. Core metadata and filename helpers do not require Monaco at runtime.
 
 ## Build and test
 
-```bash
-npm install
-npm test
-npm run pack:check
-```
+Run npm install, npm test, and npm run pack:check from this package directory.
 
-The package is ESM-first and ships JavaScript, TypeScript declarations and source maps in `dist/`. It has no runtime dependencies.
+The package is ESM-first and ships JavaScript, TypeScript declarations, and source maps in dist/. It has no runtime dependencies.
 
 ## Compatibility
 
 - Node.js 20+
 - TypeScript 5.7+
-- Browser-compatible APIs only; no Node.js runtime APIs are used by the library itself.
+- Browser-compatible APIs; the library itself does not use Node.js runtime APIs.
 
 ## Status
 
 Version 0.1.0 is the initial public API candidate. API stability is not guaranteed until 1.0.0.
+
+## License
+
+This package is dual-licensed under MIT OR Apache-2.0. You may choose either license. See LICENSE and LICENSE-APACHE in this package.
