@@ -48,7 +48,7 @@ const missing = language
 ```bash
 npm install
 npm test
-npm pack:check
+npm run pack:check
 ```
 
 The package is ESM-first and ships JavaScript, TypeScript declarations and source maps in `dist/`. It has no runtime dependencies.
