@@ -13,7 +13,7 @@ import {
   GitCommitHorizontal, GitPullRequest, Image, Info, Layers3, LayoutGrid,
   ListFilter, Maximize2, MoreHorizontal, PanelBottom, PanelLeftClose,
   Play, Plus, Search, Settings2, ShieldCheck, Sparkles, Terminal, X,
-  Zap
+  Zap, Download, ExternalLink, PackageSearch, RefreshCw
 } from "lucide-react";
 
 type Language = string;
@@ -21,6 +21,16 @@ type ProjectFile = { name: string; language: Language; content: string; icon: "c
 type TreeFolder = { name: string; children: (TreeFolder | ProjectFile)[] };
 type NativeEntry = { name: string; relative_path: string; is_directory: boolean; extension: string | null };
 type NativeTreeNode = NativeEntry & { children?: NativeTreeNode[] };
+type GalleryExtension = {
+  namespace: string;
+  name: string;
+  version?: string;
+  displayName?: string;
+  description?: string;
+  downloadCount?: number;
+  averageRating?: number;
+  files?: { icon?: string; download?: string; readme?: string };
+};
 
 const samples: Record<string, string> = {
   TypeScript: 'import { createApp } from "./core/app";\n\nconst app = createApp({\n  name: "NEXUS",\n  version: "0.1.0",\n});\n\napp.start();',
@@ -72,6 +82,30 @@ export default function App() {
   const [newFileName, setNewFileName] = useState("");
   const [addingFile, setAddingFile] = useState(false);
   const [projectMenu, setProjectMenu] = useState(false);
+  const [extensionQuery, setExtensionQuery] = useState("");
+  const [extensionResults, setExtensionResults] = useState<GalleryExtension[]>([]);
+  const [extensionLoading, setExtensionLoading] = useState(false);
+  const [extensionError, setExtensionError] = useState("");
+  const [extensionSearched, setExtensionSearched] = useState(false);
+
+  async function searchExtensions(query = extensionQuery) {
+    setExtensionLoading(true);
+    setExtensionError("");
+    setExtensionSearched(true);
+    try {
+      const params = new URLSearchParams({ query: query.trim(), size: "30", sortBy: "relevance" });
+      const response = await fetch("https://open-vsx.org/api/-/search?" + params.toString());
+      if (!response.ok) throw new Error("Open VSX returned HTTP " + response.status);
+      const data = await response.json();
+      setExtensionResults(Array.isArray(data.extensions) ? data.extensions : []);
+      if (!Array.isArray(data.extensions)) setExtensionError("Unexpected response from Open VSX.");
+    } catch (error) {
+      setExtensionError("Could not reach Open VSX. Check your internet connection and try again. " + String(error));
+      setExtensionResults([]);
+    } finally {
+      setExtensionLoading(false);
+    }
+  }
 
   const currentFile = files.find((file) => file.name === activeFile) ?? files[0];
   const lineCount = useMemo(() => (currentFile?.content ?? "").split("\n").length, [currentFile]);
@@ -396,16 +430,42 @@ export default function App() {
       <aside className="explorer-panel">
         <div className="panel-heading"><span>{activeSide === "Explorer" ? "EXPLORER" : activeSide.toUpperCase()}</span><div><button title="Open project folder" onClick={openNativeProject}><FolderOpen size={15} /></button><button title="New file" onClick={() => setAddingFile(true)}><FilePlus2 size={15} /></button><button title="More actions" onClick={() => setProjectMenu(!projectMenu)}><MoreHorizontal size={16} /></button></div></div>
         {projectMenu && <div className="project-menu"><button onClick={() => { setAddingFile(true); setProjectMenu(false); }}>Create new file</button><button onClick={() => { setExpanded(["nexus-studio", "src", "src-tauri", "components", "hooks", "utils", "assets", "icons", "images", "capabilities"]); setProjectMenu(false); }}>Expand folders</button><button onClick={() => { setExpanded(["nexus-studio"]); setProjectMenu(false); }}>Collapse folders</button></div>}
-        <button className="root-folder" onClick={openNativeProject}><ChevronDown size={13} /><FolderOpen size={15} />{projectRoot ? projectName.toUpperCase() : "OPEN PROJECT FOLDER"}<MoreHorizontal size={15} className="root-more" /></button>
-        <div className="tree-scroll">
-          {projectRoot ? nativeTree.map((node) => renderNativeNode(node)) : expanded.includes("nexus-studio") && <>
-            {folderTree.map((node) => renderTreeNode(node))}
-            {files.filter((file) => !["main.rs", "App.tsx", "package.json", "tauri.conf.json", "README.md", "vite.config.ts"].includes(file.name)).map((file) => renderFile(file.name))}
-            {renderFile("package.json")}
-            {renderFile("vite.config.ts")}
-            {renderFile("README.md")}
-          </>}
-        </div>
+        {activeSide === "Extensions" ? <div className="extensions-view">
+          <div className="extensions-search">
+            <Search size={15} />
+            <input value={extensionQuery} onChange={(event) => setExtensionQuery(event.target.value)} onKeyDown={(event) => event.key === "Enter" && searchExtensions()} placeholder="Search extensions in Open VSX" />
+            <button title="Search extensions" onClick={() => searchExtensions()} disabled={extensionLoading}>{extensionLoading ? <RefreshCw size={14} className="spin" /> : <Search size={14} />}</button>
+          </div>
+          <div className="extensions-source"><span className="source-dot" /> Open VSX Registry <a href="https://open-vsx.org/" target="_blank" rel="noreferrer">Marketplace <ExternalLink size={11} /></a></div>
+          {!extensionSearched && <div className="extensions-welcome"><PackageSearch size={28} /><b>Discover extensions</b><p>Search themes, language tools, formatters, debuggers and more from the Open VSX Registry.</p><div className="extension-quick-searches">{["python", "rust", "c++", "prettier", "themes"].map((term) => <button key={term} onClick={() => { setExtensionQuery(term); searchExtensions(term); }}>{term}</button>)}</div></div>}
+          {extensionLoading && <div className="extensions-state"><RefreshCw size={17} className="spin" /> Searching Open VSX…</div>}
+          {extensionError && <div className="extensions-error">{extensionError}</div>}
+          {!extensionLoading && extensionSearched && !extensionError && extensionResults.length === 0 && <div className="extensions-state">No extensions found. Try another search.</div>}
+          <div className="extension-results">{extensionResults.map((item) => {
+            const id = item.namespace + "." + item.name;
+            const page = "https://open-vsx.org/extension/" + encodeURIComponent(item.namespace) + "/" + encodeURIComponent(item.name);
+            return <article className="extension-card" key={id}>
+              <div className="extension-card-top">
+                {item.files?.icon ? <img src={item.files.icon} alt="" /> : <div className="extension-placeholder"><PackageSearch size={19} /></div>}
+                <div className="extension-card-title"><b>{item.displayName || item.name}</b><small>{item.namespace} · {item.version || "Latest"}</small></div>
+              </div>
+              <p>{item.description || "No description provided."}</p>
+              <div className="extension-card-footer"><span>{typeof item.downloadCount === "number" ? item.downloadCount.toLocaleString() + " downloads" : "Open VSX"}</span><div><a href={page} target="_blank" rel="noreferrer">Details <ExternalLink size={11} /></a>{item.files?.download && <a href={item.files.download} target="_blank" rel="noreferrer"><Download size={12} /> VSIX</a>}</div></div>
+            </article>;
+          })}</div>
+          <div className="extensions-note">NEXUS can browse and download VSIX packages here. Installing and running VS Code extensions requires the NEXUS extension host, which is a separate development milestone.</div>
+        </div> : <>
+          <button className="root-folder" onClick={openNativeProject}><ChevronDown size={13} /><FolderOpen size={15} />{projectRoot ? projectName.toUpperCase() : "OPEN PROJECT FOLDER"}<MoreHorizontal size={15} className="root-more" /></button>
+          <div className="tree-scroll">
+            {projectRoot ? nativeTree.map((node) => renderNativeNode(node)) : expanded.includes("nexus-studio") && <>
+              {folderTree.map((node) => renderTreeNode(node))}
+              {files.filter((file) => !["main.rs", "App.tsx", "package.json", "tauri.conf.json", "README.md", "vite.config.ts"].includes(file.name)).map((file) => renderFile(file.name))}
+              {renderFile("package.json")}
+              {renderFile("vite.config.ts")}
+              {renderFile("README.md")}
+            </>}
+          </div>
+        </>}
         {addingFile && <div className="new-file-box"><input autoFocus placeholder={projectRoot ? "src/example.ts" : "example.ts"} value={newFileName} onChange={(e) => setNewFileName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (projectRoot ? createNativeFile() : addFile())} /><button onClick={projectRoot ? createNativeFile : addFile}><Check size={14} /></button><button onClick={() => setAddingFile(false)}><X size={14} /></button></div>}
         <div className="explorer-bottom">
           <div className="collapse-heading"><ChevronDown size={13} /> OUTLINE</div>
