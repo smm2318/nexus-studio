@@ -38,16 +38,16 @@ for (const [id, keywords] of Object.entries(customLanguageKeywords)) {
     keywords,
     tokenizer: {
       root: [
-        [/[a-zA-Z_$][\\w$]*/, { cases: { "@keywords": "keyword", "@default": "identifier" } }],
+        [/[a-zA-Z_$][\w$]*/, { cases: { "@keywords": "keyword", "@default": "identifier" } }],
         [/"([^"\\]|\\.)*"/, "string"],
-        [/'([^'\\\\]|\\\\.)*'/, "string"],
-        [/\\b\\d+(\\.\\d+)?\\b/, "number"],
-        [/\\/\\/.*$/, "comment"],
+        [/'([^'\\]|\\.)*'/, "string"],
+        [/\b\d+(\.\d+)?\b/, "number"],
+        [/\/\/.*$/, "comment"],
         [/#.*$/, "comment"],
         [/;.*$/, "comment"],
-        [/[{}()[\\]]/, "@brackets"],
+        [/[{}()[\]]/, "@brackets"],
         [/[;,.]/, "delimiter"],
-        [/[=><!~?:&|+*\\/%^-]+/, "operator"]
+        [/[=><!~?:&|+*\/%^ -]+/, "operator"]
       ]
     }
   });
