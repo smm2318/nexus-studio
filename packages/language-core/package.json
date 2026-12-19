@@ -15,6 +15,10 @@
     "./snippets": {
       "types": "./dist/snippets.d.ts",
       "import": "./dist/snippets.js"
+    },
+    "./monaco": {
+      "types": "./dist/monaco.d.ts",
+      "import": "./dist/monaco.js"
     }
   },
   "files": [
@@ -29,9 +33,18 @@
     "pack:check": "npm pack --dry-run"
   },
   "devDependencies": {
-    "typescript": "~5.7.2"
+    "typescript": "~5.7.2",
+    "monaco-editor": "^0.52.2"
   },
   "engines": {
     "node": ">=20"
+  },
+  "peerDependencies": {
+    "monaco-editor": "^0.52.2"
+  },
+  "peerDependenciesMeta": {
+    "monaco-editor": {
+      "optional": true
+    }
   }
 }
