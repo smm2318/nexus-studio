@@ -1,4 +1,4 @@
-# @nexus-studio/language-core
+# @smm2318/language-core
 
 The first independently buildable package in the NEXUS Studio ecosystem.
 
@@ -14,7 +14,7 @@ It provides small, platform-neutral utilities for:
 ## Install
 
 ```bash
-npm install @nexus-studio/language-core
+npm install @smm2318/language-core
 ```
 
 ## Usage
@@ -25,7 +25,7 @@ import {
   getMissingCapabilities,
   validateLanguageDefinitions,
   type LanguageDefinition
-} from "@nexus-studio/language-core";
+} from "@smm2318/language-core";
 
 const languages: LanguageDefinition[] = [
   {
