@@ -204,15 +204,64 @@ async fn install_extension(
 
     let directory = app.path().app_data_dir().map_err(|e| format!("Cannot locate NEXUS data folder: {e}"))?.join("extensions");
     fs::create_dir_all(&directory).map_err(|e| format!("Cannot create extensions folder: {e}"))?;
-    let file_name = format!("{}.{}-{}.vsix", installed.namespace, installed.name, installed.version);
-    let target = directory.join(file_name);
-    let temporary = target.with_extension("vsix.part");
-    let package_bytes = archive.into_inner().into_inner();
-    fs::write(&temporary, package_bytes).map_err(|e| format!("Cannot save VSIX package: {e}"))?;
-    if target.exists() {
-        fs::remove_file(&target).map_err(|e| format!("Cannot replace existing VSIX: {e}"))?;
+
+    let extension_root = directory.join(format!("{}.{}", installed.namespace, installed.name));
+    let staging = directory.join(format!(".{}.{}.installing", installed.namespace, installed.name));
+    if staging.exists() {
+        fs::remove_dir_all(&staging).map_err(|e| format!("Cannot clear previous installation staging folder: {e}"))?;
     }
-    fs::rename(&temporary, &target).map_err(|e| format!("Cannot finalize VSIX installation: {e}"))?;
+    fs::create_dir_all(&staging).map_err(|e| format!("Cannot prepare extension staging folder: {e}"))?;
+
+    let mut total_uncompressed: u64 = 0;
+    let entry_count = archive.len();
+    if entry_count > 10_000 {
+        let _ = fs::remove_dir_all(&staging);
+        return Err("The VSIX archive contains too many files.".into());
+    }
+
+    for index in 0..entry_count {
+        let mut entry = archive.by_index(index).map_err(|e| format!("Cannot read VSIX entry: {e}"))?;
+        let relative = match entry.enclosed_name() {
+            Some(path) => path.to_path_buf(),
+            None => {
+                let _ = fs::remove_dir_all(&staging);
+                return Err("The VSIX archive contains an unsafe file path.".into());
+            }
+        };
+        if relative.as_os_str().is_empty() {
+            continue;
+        }
+        if entry.unix_mode().map(|mode| (mode & 0o170000) == 0o120000).unwrap_or(false) {
+            let _ = fs::remove_dir_all(&staging);
+            return Err("The VSIX archive contains a symbolic link, which is not allowed.".into());
+        }
+        total_uncompressed = total_uncompressed.saturating_add(entry.size());
+        if total_uncompressed > 250 * 1024 * 1024 {
+            let _ = fs::remove_dir_all(&staging);
+            return Err("The extracted extension exceeds the 250 MB safety limit.".into());
+        }
+
+        let output = staging.join(&relative);
+        if entry.is_dir() {
+            fs::create_dir_all(&output).map_err(|e| format!("Cannot create extension folder: {e}"))?;
+        } else {
+            if let Some(parent) = output.parent() {
+                fs::create_dir_all(parent).map_err(|e| format!("Cannot create extension folder: {e}"))?;
+            }
+            let mut file = fs::File::create(&output).map_err(|e| format!("Cannot create extension file: {e}"))?;
+            std::io::copy(&mut entry, &mut file).map_err(|e| format!("Cannot extract extension file: {e}"))?;
+        }
+    }
+
+    let extracted_manifest = staging.join("extension").join("package.json");
+    if !extracted_manifest.is_file() {
+        let _ = fs::remove_dir_all(&staging);
+        return Err("The extracted VSIX is missing extension/package.json.".into());
+    }
+    if extension_root.exists() {
+        fs::remove_dir_all(&extension_root).map_err(|e| format!("Cannot replace previous extension files: {e}"))?;
+    }
+    fs::rename(&staging, &extension_root).map_err(|e| format!("Cannot finalize extension installation: {e}"))?;
 
     Ok(installed)
 }
@@ -227,12 +276,12 @@ fn list_installed_extensions(app: tauri::AppHandle) -> Result<Vec<InstalledExten
     let mut installed = Vec::new();
     for entry in fs::read_dir(&directory).map_err(|e| format!("Cannot read extensions folder: {e}"))? {
         let path = entry.map_err(|e| e.to_string())?.path();
-        if path.extension().and_then(|value| value.to_str()) != Some("vsix") {
+        if !path.is_dir() || path.file_name().and_then(|v| v.to_str()).map(|v| v.starts_with('.')).unwrap_or(true) {
             continue;
         }
-        let file = match fs::File::open(&path) { Ok(value) => value, Err(_) => continue };
-        let mut archive = match zip::ZipArchive::new(file) { Ok(value) => value, Err(_) => continue };
-        let manifest = match extension_manifest(&mut archive) { Ok(value) => value, Err(_) => continue };
+        let manifest_path = path.join("extension").join("package.json");
+        let contents = match fs::read_to_string(manifest_path) { Ok(value) => value, Err(_) => continue };
+        let manifest: serde_json::Value = match serde_json::from_str(&contents) { Ok(value) => value, Err(_) => continue };
         if let Ok(extension) = extension_from_manifest(&manifest) {
             installed.push(extension);
         }
@@ -250,13 +299,9 @@ fn uninstall_extension(app: tauri::AppHandle, namespace: String, name: String) -
     if !directory.exists() {
         return Ok(());
     }
-    let prefix = format!("{}.{}-", namespace, name);
-    for entry in fs::read_dir(&directory).map_err(|e| format!("Cannot read extensions folder: {e}"))? {
-        let path = entry.map_err(|e| e.to_string())?.path();
-        let file_name = path.file_name().and_then(|value| value.to_str()).unwrap_or("");
-        if file_name.starts_with(&prefix) && path.extension().and_then(|value| value.to_str()) == Some("vsix") {
-            fs::remove_file(path).map_err(|e| format!("Cannot uninstall extension: {e}"))?;
-        }
+    let extension_path = directory.join(format!("{}.{}", namespace, name));
+    if extension_path.exists() {
+        fs::remove_dir_all(extension_path).map_err(|e| format!("Cannot uninstall extension: {e}"))?;
     }
     Ok(())
 }
