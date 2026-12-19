@@ -30,4 +30,5 @@ jobs:
       - uses: github/codeql-action/init@v3
         with:
           languages: ${{ matrix.language }}
+          build-mode: none
       - uses: github/codeql-action/analyze@v3
