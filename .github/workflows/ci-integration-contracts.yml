@@ -1,0 +1,29 @@
+name: NEXUS - Integration Contracts
+on:
+  push:
+    branches: [main]
+    paths: ["engines/**", "services/**", "integrations/**", "tools/**", ".github/workflows/ci-integration-contracts.yml"]
+  pull_request:
+    paths: ["engines/**", "services/**", "integrations/**", "tools/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+      - name: Validate language and toolchain contracts
+        run: |
+          python tools/python/nexus_audit.py
+          ruby tools/ruby/release_manifest.rb
+          php integrations/php/registry-summary.php languages/registry.json
