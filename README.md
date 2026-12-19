@@ -31,7 +31,7 @@ See [Getting Started](docs/getting-started.md) for prerequisites and setup, [Dev
 
 ## Documentation
 
-Start at [docs/README.md](docs/README.md).
+Start at [docs/README.md](docs/README.md). For AI-assisted issue fixes and pull-request reviews, see [GitHub Copilot agents](docs/copilot-agents.md).
 
 ## First package
 

@@ -3,7 +3,7 @@
 NEXUS has separate release tracks for reusable packages and the desktop application.
 
 ## Language Core
-The package version is defined in packages/language-core/package.json. Its tag format is language-core-v followed by the package version. For version 0.1.0, use language-core-v0.1.0.
+The package version is defined in packages/language-core/package.json. Its tag format is language-core-v followed by the package version. For version 0.1.1, use language-core-v0.1.1.
 
 Before tagging, update the version and changelog, run tests and npm pack --dry-run, confirm CI is green, push the matching tag, and verify the release workflow and archive.
 
