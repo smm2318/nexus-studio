@@ -1,9 +1,12 @@
 import json
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
 
 from nexus_audit import audit
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 class RegistryAuditTests(unittest.TestCase):
@@ -21,6 +24,14 @@ class RegistryAuditTests(unittest.TestCase):
                 "servers": [{"id": "pyright", "executable": "pyright", "languageIds": ["python"]}]
             }), encoding="utf-8")
             self.assertEqual(audit(root), [])
+
+    def test_workspace_schema_migration(self):
+        connection = sqlite3.connect(":memory:")
+        schema = ROOT / "services/database/migrations/001_workspace_schema.sql"
+        connection.executescript(schema.read_text(encoding="utf-8"))
+        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        self.assertTrue({"workspaces", "workspace_tasks", "installed_extensions"}.issubset(tables))
+        connection.close()
 
     def test_unknown_language_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
