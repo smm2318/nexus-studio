@@ -91,38 +91,101 @@ type GalleryExtension = {
 };
 
 const samples: Record<string, string> = {
-  TypeScript: 'import { createApp } from "./core/app";\n\nconst app = createApp({\n  name: "NEXUS",\n  version: "0.1.0",\n});\n\napp.start();',
-  Rust: 'fn main() {\n    let app_name = "NEXUS";\n    let version = "0.1.0";\n\n    println!("{} v{} is ready!", app_name, version);\n}',
-  "C#": 'using System;\n\nnamespace NexusStudio;\n\nclass Program\n{\n    static void Main()\n    {\n        Console.WriteLine("NEXUS Studio is ready!");\n    }\n}',
-  Python: 'app_name = "NEXUS"\nversion = "0.1.0"\n\n\ndef main():\n    print(f"{app_name} v{version} is ready!")\n\n\nif __name__ == "__main__":\n    main()',
-  "C++": '#include <iostream>\n#include <string>\n\nint main() {\n    const std::string app = "NEXUS";\n    std::cout << app << " Studio is ready!\\n";\n    return 0;\n}',
-  JavaScript: 'function main() {\\n  console.log("NEXUS Studio is ready!");\\n}\\nmain();',
-  Go: 'package main\\n\\nimport "fmt"\\n\\nfunc main() {\\n  fmt.Println("NEXUS Studio is ready!")\\n}',
-  Java: 'public class Main {\\n  public static void main(String[] args) {\\n    System.out.println("NEXUS Studio is ready!");\\n  }\\n}',
-  Kotlin: 'fun main() {\\n  println("NEXUS Studio is ready!")\\n}',
-  Swift: 'print("NEXUS Studio is ready!")',
-  PHP: '<?php\\necho "NEXUS Studio is ready!\\\\n";',
-  Ruby: 'puts "NEXUS Studio is ready!"',
-  Lua: 'print("NEXUS Studio is ready!")',
-  Dart: 'void main() {\\n  print("NEXUS Studio is ready!");\\n}',
-  Perl: 'use strict;\\nuse warnings;\\nprint "NEXUS Studio is ready!\\\\n";',
-  Groovy: 'println "NEXUS Studio is ready!"',
-  "F#": 'printfn "NEXUS Studio is ready!"',
-  Julia: 'println("NEXUS Studio is ready!")',
-  OCaml: 'print_endline "NEXUS Studio is ready!"',
-  Haskell: 'main = putStrLn "NEXUS Studio is ready!"',
-  Clojure: '(println "NEXUS Studio is ready!")',
-  Erlang: '-module(main).\\n-export([start/0]).\\nstart() -> io:format("NEXUS Studio is ready!~n").',
-  Elixir: 'IO.puts("NEXUS Studio is ready!")',
-  R: 'cat("NEXUS Studio is ready!\\\\n")',
-  MATLAB: 'disp("NEXUS Studio is ready!")',
-  Fortran: 'program main\\n  print *, "NEXUS Studio is ready!"\\nend program main',
-  Zig: 'const std = @import("std");\\npub fn main() void { std.debug.print("NEXUS Studio is ready!\\\\n", .{}); }',
-  Nim: 'echo "NEXUS Studio is ready!"',
-  Crystal: 'puts "NEXUS Studio is ready!"',
-  Solidity: 'pragma solidity ^0.8.20;\\ncontract Main { function message() public pure returns (string memory) { return "NEXUS Studio"; } }',
-  Verilog: 'module main; initial $display("NEXUS Studio is ready!"); endmodule',
-  VHDL: 'entity main is end; architecture demo of main is begin end architecture;'
+  TypeScript: String.raw\`import { createApp } from "./core/app";
+
+const app = createApp({
+  name: "NEXUS",
+  version: "0.1.0",
+});
+
+app.start();\`,
+  Rust: String.raw\`fn main() {
+    println!("NEXUS Studio is ready!");
+}\`,
+  "C#": String.raw\`using System;
+
+class Program {
+    static void Main() {
+        Console.WriteLine("NEXUS Studio is ready!");
+    }
+}\`,
+  Python: String.raw\`def main():
+    print("NEXUS Studio is ready!")
+
+if __name__ == "__main__":
+    main()\`,
+  "C++": String.raw\`#include <iostream>
+
+int main() {
+    std::cout << "NEXUS Studio is ready!\\n";
+    return 0;
+}\`,
+  JavaScript: String.raw\`function main() {
+  console.log("NEXUS Studio is ready!");
+}
+main();\`,
+  Go: String.raw\`package main
+
+import "fmt"
+
+func main() {
+  fmt.Println("NEXUS Studio is ready!")
+}\`,
+  Java: String.raw\`public class Main {
+  public static void main(String[] args) {
+    System.out.println("NEXUS Studio is ready!");
+  }
+}\`,
+  Kotlin: String.raw\`fun main() {
+  println("NEXUS Studio is ready!")
+}\`,
+  Swift: String.raw\`print("NEXUS Studio is ready!")\`,
+  PHP: String.raw\`<?php
+echo "NEXUS Studio is ready!\\n";
+\`,
+  Ruby: String.raw\`puts "NEXUS Studio is ready!"\`,
+  Lua: String.raw\`print("NEXUS Studio is ready!")\`,
+  Dart: String.raw\`void main() {
+  print("NEXUS Studio is ready!");
+}\`,
+  Perl: String.raw\`use strict;
+use warnings;
+print "NEXUS Studio is ready!\\n";
+\`,
+  Groovy: String.raw\`println "NEXUS Studio is ready!"\`,
+  "F#": String.raw\`printfn "NEXUS Studio is ready!"\`,
+  Julia: String.raw\`println("NEXUS Studio is ready!")\`,
+  OCaml: String.raw\`print_endline "NEXUS Studio is ready!"\`,
+  Haskell: String.raw\`main = putStrLn "NEXUS Studio is ready!"\`,
+  Clojure: String.raw\`(println "NEXUS Studio is ready!")\`,
+  Erlang: String.raw\`-module(main).
+-export([start/0]).
+start() -> io:format("NEXUS Studio is ready!~n").\`,
+  Elixir: String.raw\`IO.puts("NEXUS Studio is ready!")\`,
+  R: String.raw\`cat("NEXUS Studio is ready!\\n")\`,
+  MATLAB: String.raw\`disp("NEXUS Studio is ready!")\`,
+  Fortran: String.raw\`program main
+  print *, "NEXUS Studio is ready!"
+end program main\`,
+  Zig: String.raw\`const std = @import("std");
+pub fn main() void {
+    std.debug.print("NEXUS Studio is ready!\\n", .{});
+}\`,
+  Nim: String.raw\`echo "NEXUS Studio is ready!"\`,
+  Crystal: String.raw\`puts "NEXUS Studio is ready!"\`,
+  Solidity: String.raw\`pragma solidity ^0.8.20;
+contract Main {
+  function message() public pure returns (string memory) {
+    return "NEXUS Studio";
+  }
+}\`,
+  Verilog: String.raw\`module main;
+initial $display("NEXUS Studio is ready!");
+endmodule\`,
+  VHDL: String.raw\`entity main is end;
+architecture demo of main is
+begin
+end architecture;\`
 };
 
 const initialFiles: ProjectFile[] = [
