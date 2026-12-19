@@ -142,7 +142,72 @@ endmodule`,
   VHDL: String.raw`entity main is end;
 architecture demo of main is
 begin
-end architecture;`
+end architecture;`,
+  HTML: String.raw`<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8"><title>NEXUS</title></head>
+  <body><main><h1>NEXUS Studio</h1></main></body>
+</html>`,
+  CSS: String.raw`body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}`,
+  SCSS: String.raw`$accent: #4f8cff;
+.button { color: $accent; }`,
+  Less: String.raw`@accent: #4f8cff;
+.button { color: @accent; }`,
+  JSON: String.raw`{
+  "name": "nexus-project",
+  "version": "1.0.0"
+}`,
+  "JSON with Comments": String.raw`{
+  // Workspace settings
+  "editor.tabSize": 2
+}`,
+  XML: String.raw`<?xml version="1.0"?>
+<project name="nexus" />`,
+  YAML: String.raw`name: nexus-project
+version: 1.0.0`,
+  Markdown: String.raw`# NEXUS Project
+
+A sample Markdown document.`,
+  MDX: String.raw`# NEXUS Project
+
+This page supports **Markdown** and JSX components.`,
+  Vue: String.raw`<template>
+  <main><h1>NEXUS Studio</h1></main>
+</template>
+
+<script setup lang="ts">
+const title = "NEXUS Studio";
+</script>`,
+  Svelte: String.raw`<script>
+  const title = "NEXUS Studio";
+</script>
+
+<main><h1>{title}</h1></main>`,
+  Dockerfile: String.raw`FROM node:22-alpine
+WORKDIR /app
+COPY . .
+CMD ["npm", "run", "dev"]`,
+  TOML: String.raw`[project]
+name = "nexus-project"
+version = "1.0.0"`,
+  INI: String.raw`[application]
+name=NEXUS Studio
+mode=development`,
+  GraphQL: String.raw`type Query {
+  status: String!
+}`,
+  "Protocol Buffers": String.raw`syntax = "proto3";
+message Project {
+  string name = 1;
+}`,
+  Diff: String.raw`--- a/readme.txt
++++ b/readme.txt
+@@ -1 +1 @@
+-old
++new`
 };
 
 const initialFiles: ProjectFile[] = [
@@ -163,7 +228,13 @@ const languageFiles: Record<string, string> = {
   Perl: "main.pl", Groovy: "Main.groovy", "F#": "Program.fs", Julia: "main.jl", OCaml: "main.ml",
   Haskell: "Main.hs", Clojure: "main.clj", Erlang: "main.erl", Elixir: "main.ex", R: "main.r",
   MATLAB: "main.m", Fortran: "main.f90", Zig: "main.zig", Nim: "main.nim", Crystal: "main.cr",
-  Solidity: "Hello.sol", Verilog: "main.v", VHDL: "main.vhd", "Plain Text": "notes.txt"
+  Solidity: "Hello.sol", Verilog: "main.v", VHDL: "main.vhd", HTML: "index.html",
+  CSS: "styles.css", SCSS: "styles.scss", Less: "styles.less", JSON: "data.json",
+  "JSON with Comments": "settings.jsonc", XML: "document.xml", YAML: "config.yaml",
+  Markdown: "README.md", MDX: "page.mdx", Vue: "App.vue", Svelte: "App.svelte",
+  Dockerfile: "Dockerfile", TOML: "project.toml", INI: "settings.ini",
+  GraphQL: "schema.graphql", "Protocol Buffers": "schema.proto", Diff: "changes.diff",
+  "Plain Text": "notes.txt"
 };
 
 function fileIcon(file: ProjectFile) {
