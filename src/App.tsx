@@ -516,7 +516,7 @@ export default function App() {
               <div className="extension-card-footer"><span>{typeof item.downloadCount === "number" ? item.downloadCount.toLocaleString() + " downloads" : "Open VSX"}</span><div><a href={page} target="_blank" rel="noreferrer">Details <ExternalLink size={11} /></a><button className={installed ? "extension-installed" : "extension-install"} disabled={installed || extensionInstalling === id || !item.files?.download} onClick={() => installGalleryExtension(item)}>{extensionInstalling === id ? <RefreshCw size={12} className="spin" /> : installed ? <><Check size={12} /> Installed</> : <><Download size={12} /> Install</>}</button></div></div>
             </article>;
           })}</div>
-          <div className="extensions-note">VSIX packages are validated and stored in your NEXUS app-data folder. Running extensions is not enabled yet; that requires the NEXUS extension host and compatible APIs.</div>
+          <div className="extensions-note">VSIX files are safely extracted into your NEXUS extensions folder and their manifests are indexed. Extension code is not executed yet; the isolated extension host and compatible APIs are the next milestone.</div>
         </div> : <>
           <button className="root-folder" onClick={openNativeProject}><ChevronDown size={13} /><FolderOpen size={15} />{projectRoot ? projectName.toUpperCase() : "OPEN PROJECT FOLDER"}<MoreHorizontal size={15} className="root-more" /></button>
           <div className="tree-scroll">
