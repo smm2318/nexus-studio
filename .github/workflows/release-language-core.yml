@@ -36,6 +36,6 @@ jobs:
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          name: "@nexus-studio/language-core v${{ steps.metadata.outputs.version }}"
+          name: "@smm2318/language-core v${{ steps.metadata.outputs.version }}"
           generate_release_notes: true
-          files: "$RUNNER_TEMP/nexus-studio-language-core-${{ steps.metadata.outputs.version }}.tgz"
+          files: "$RUNNER_TEMP/smm2318-language-core-${{ steps.metadata.outputs.version }}.tgz"
