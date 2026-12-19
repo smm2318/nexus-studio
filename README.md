@@ -10,11 +10,17 @@ NEXUS Studio is a Windows-first native IDE built with React, TypeScript, Tauri 2
 - `languages/` — language registry and external toolchain discovery profiles.
 - `examples/languages/` — real source examples across the supported language catalog.
 - `tooling/go/` — Go-based language registry utilities and tests.
+- `engines/` — C++, C# and Swift subsystems.
+- `services/` — Java task engine and SQL persistence schema.
+- `tools/` — Python audits and Ruby release tooling.
+- `integrations/` — PHP registry integration.
+- `automation/` — PowerShell and POSIX shell release checks.
+- `docs/polyglot-architecture.md` — responsibilities of each implementation language.
 - `docs/` — architecture and language capability documentation.
 - `.github/workflows/` — independent CI workflows.
 
 ## Language support
-The catalog contains 59 language and source-format entries. NEXUS includes editor syntax support and starter examples for a broad subset, plus toolchain discovery metadata. External compilers and language servers are not bundled or installed automatically.
+The catalog contains 59 language and source-format entries. The repository itself is polyglot: TypeScript, Rust, Go, C++, Python, Java, C#, Swift, PHP, Ruby, PowerShell, POSIX shell and SQL each have bounded implementation or automation responsibilities. NEXUS includes editor syntax support and starter examples for a broad subset, plus toolchain discovery metadata. External compilers and language servers are not bundled or installed automatically.
 
 ## Development
 Requirements: Node.js, npm and Rust for the native desktop build.
