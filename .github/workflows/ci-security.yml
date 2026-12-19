@@ -1,0 +1,33 @@
+name: NEXUS - Security Analysis
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "src-tauri/**", "packages/**", "crates/**", "engines/**", ".github/workflows/ci-security.yml"]
+  pull_request:
+    paths: ["src/**", "src-tauri/**", "packages/**", "crates/**", "engines/**"]
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+jobs:
+  analyze:
+    name: CodeQL - ${{ matrix.language }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: javascript-typescript
+          - language: c-cpp
+          - language: python
+          - language: java-kotlin
+          - language: ruby
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+      - uses: github/codeql-action/analyze@v3
