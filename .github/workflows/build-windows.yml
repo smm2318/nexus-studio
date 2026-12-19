@@ -1,4 +1,5 @@
 name: Build NEXUS Studio for Windows
+# Verify native VSIX installation and extension storage.
 
 on:
   workflow_dispatch:
