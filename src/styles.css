@@ -113,3 +113,36 @@ button, input, select, textarea { font: inherit; }
 .monaco-editor-host { width:100%; height:100%; min-height:130px; overflow:hidden; }
 .monaco-editor, .monaco-editor .monaco-editor-background, .monaco-editor .margin { background-color:#1e1e1e !important; }
 .monaco-editor .scroll-decoration { box-shadow:none !important; }
+
+
+/* Open VSX extension gallery */
+.extensions-view { display:flex; flex-direction:column; gap:12px; height:calc(100% - 38px); min-height:0; padding:12px 10px 14px; overflow-y:auto; }
+.extensions-search { display:flex; align-items:center; gap:7px; height:32px; flex:none; padding:0 8px; border:1px solid var(--border, #34363a); border-radius:5px; background:#252526; color:#aeb3bb; }
+.extensions-search input { min-width:0; flex:1; border:0; outline:0; color:#ddd; background:transparent; font:inherit; font-size:12px; }
+.extensions-search button { display:grid; place-items:center; padding:3px; border:0; color:#c6cbd2; background:transparent; cursor:pointer; }
+.extensions-source { display:flex; align-items:center; gap:7px; color:#9299a3; font-size:11px; }
+.extensions-source a { display:inline-flex; align-items:center; gap:4px; margin-left:auto; color:#8db8e8; text-decoration:none; }
+.source-dot { width:7px; height:7px; border-radius:50%; background:#4caf83; }
+.extensions-welcome { display:flex; flex-direction:column; align-items:center; gap:9px; padding:27px 8px 18px; color:#aeb4bd; text-align:center; }
+.extensions-welcome > svg { color:#80aee0; }
+.extensions-welcome b { color:#e0e3e8; font-size:13px; font-weight:600; }
+.extensions-welcome p { max-width:225px; margin:0; color:#9299a3; font-size:11px; line-height:1.55; }
+.extension-quick-searches { display:flex; flex-wrap:wrap; justify-content:center; gap:5px; margin-top:5px; }
+.extension-quick-searches button { padding:4px 8px; border:1px solid #3b414a; border-radius:4px; color:#c5cbd3; background:#292d33; font-size:10px; cursor:pointer; }
+.extensions-state { display:flex; align-items:center; justify-content:center; gap:8px; padding:24px 8px; color:#a5abb5; font-size:12px; }
+.extensions-error { padding:10px; border:1px solid #694747; border-radius:5px; color:#e2a5a5; background:#3a2727; font-size:11px; line-height:1.5; overflow-wrap:anywhere; }
+.extension-results { display:flex; flex-direction:column; gap:8px; }
+.extension-card { padding:10px; border:1px solid #34383f; border-radius:6px; background:#25282d; }
+.extension-card-top { display:flex; align-items:center; gap:9px; min-width:0; }
+.extension-card-top img,.extension-placeholder { width:34px; height:34px; flex:none; border-radius:5px; object-fit:contain; background:#30353d; }
+.extension-placeholder { display:grid; place-items:center; color:#8eb6e2; }
+.extension-card-title { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.extension-card-title b { overflow:hidden; color:#e0e4e9; font-size:12px; font-weight:600; text-overflow:ellipsis; white-space:nowrap; }
+.extension-card-title small { overflow:hidden; color:#969da7; font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
+.extension-card p { margin:9px 0; color:#b0b6bf; font-size:11px; line-height:1.5; }
+.extension-card-footer { display:flex; align-items:center; justify-content:space-between; gap:6px; color:#858d98; font-size:10px; }
+.extension-card-footer div { display:flex; align-items:center; gap:10px; }
+.extension-card-footer a { display:inline-flex; align-items:center; gap:4px; color:#8db8e8; text-decoration:none; }
+.extensions-note { padding:9px; border-left:2px solid #537da7; color:#969da7; background:#252a31; font-size:10px; line-height:1.5; }
+.spin { animation:nexus-spin 1s linear infinite; }
+@keyframes nexus-spin { to { transform:rotate(360deg); } }
