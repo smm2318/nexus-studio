@@ -39,7 +39,7 @@ jobs:
             echo "Unsafe path was accepted"
             exit 1
           fi
-          if /tmp/nexus-cpp-build/nexus-workspace-guard '..\\..\\outside'; then
+          if /tmp/nexus-cpp-build/nexus-workspace-guard '..\..\outside'; then
             echo "Windows traversal path was accepted"
             exit 1
           fi
