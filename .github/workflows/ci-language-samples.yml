@@ -22,6 +22,7 @@ jobs:
         with:
           node-version: 22
       - run: npm run validate:architecture
+      - run: npm test
       - run: npm run validate:languages
   sample-runtimes:
     runs-on: ubuntu-latest
