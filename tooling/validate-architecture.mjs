@@ -3,6 +3,9 @@ import { join } from "node:path";
 const required = [
   "packages/language-core/src/index.ts",
   "packages/language-core/src/snippets.ts",
+  "packages/language-core/package.json",
+  "packages/language-core/tsconfig.json",
+  "packages/language-core/tests/language-core.test.mjs",
   "packages/workspace-core/src/index.ts",
   "packages/extension-sdk/src/index.ts",
   "packages/task-engine/src/index.ts",
@@ -45,6 +48,10 @@ const missing = required.filter((path) => !existsSync(join(process.cwd(), path))
 if (missing.length) {
   console.error("Missing architecture files:", missing.join(", "));
   process.exit(1);
+}
+const firstPackage = JSON.parse(readFileSync("packages/language-core/package.json", "utf8"));
+if (firstPackage.name !== "@nexus-studio/language-core" || firstPackage.version !== "0.1.0") {
+  throw new Error("The first NEXUS package must have its expected name and version");
 }
 const registry = JSON.parse(readFileSync("languages/registry.json", "utf8"));
 if (!Array.isArray(registry.languages) || registry.languages.length < 55) {
