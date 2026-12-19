@@ -1,0 +1,29 @@
+name: NEXUS - Rust Manifest Validation
+on:
+  push:
+    branches: [main]
+    paths: ["src-tauri/**", ".github/workflows/ci-rust-metadata.yml"]
+  pull_request:
+    paths: ["src-tauri/**", ".github/workflows/ci-rust-metadata.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cargo-metadata:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Validate Cargo manifest graph
+        run: cargo metadata --manifest-path src-tauri/Cargo.toml --no-deps --format-version 1 > /tmp/nexus-cargo-metadata.json
+      - name: Verify native package metadata
+        run: |
+          python - <<'PY'
+          import json
+          with open("/tmp/nexus-cargo-metadata.json", encoding="utf-8") as handle:
+              metadata = json.load(handle)
+          packages = metadata.get("packages", [])
+          assert packages, "Cargo metadata returned no packages"
+          assert any(package["name"] for package in packages), "Cargo package names are missing"
+          print("Validated", len(packages), "Cargo package(s)")
+          PY
