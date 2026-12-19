@@ -1,5 +1,3 @@
-import type * as Monaco from "monaco-editor";
-
 const languageKeywords: Record<string, string[]> = {
   "objective-c": ["@interface", "@implementation", "@end", "self", "nil", "NSObject"],
   assembly: ["mov", "lea", "push", "pop", "call", "ret", "jmp", "cmp"],
