@@ -8,7 +8,8 @@ It provides small, platform-neutral utilities for:
 - detecting a language from a filename;
 - checking whether a language provides requested capabilities;
 - validating language definitions;
-- accessing starter code snippets.
+- accessing starter code snippets;
+- registering additional Monarch syntax tokenizers in Monaco Editor.
 
 ## Install
 
@@ -42,6 +43,10 @@ const missing = language
   ? getMissingCapabilities(language, ["syntax", "runtime"])
   : [];
 ```
+
+## Optional Monaco integration
+
+The `./monaco` subpath exports `registerNexusLanguages(monaco)`. If you use it, install `monaco-editor` in your application as an optional peer dependency. The core language metadata and filename helpers do not require Monaco at runtime.
 
 ## Build and test
 
