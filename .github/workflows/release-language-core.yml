@@ -1,0 +1,41 @@
+name: Release - NEXUS Language Core
+on:
+  push:
+    tags:
+      - "language-core-v*"
+permissions:
+  contents: write
+jobs:
+  package-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install package development dependencies
+        working-directory: packages/language-core
+        run: npm install --no-audit --no-fund
+      - name: Build and test package
+        working-directory: packages/language-core
+        run: npm test
+      - name: Verify tag matches package version
+        id: metadata
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./packages/language-core/package.json').version")
+          EXPECTED="language-core-v$VERSION"
+          if [ "$GITHUB_REF_NAME" != "$EXPECTED" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package version $EXPECTED"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Create package archive
+        working-directory: packages/language-core
+        run: npm pack --pack-destination "$RUNNER_TEMP"
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "@nexus-studio/language-core v${{ steps.metadata.outputs.version }}"
+          generate_release_notes: true
+          files: "$RUNNER_TEMP/nexus-studio-language-core-${{ steps.metadata.outputs.version }}.tgz"
