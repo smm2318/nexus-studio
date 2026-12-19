@@ -50,8 +50,19 @@ if (missing.length) {
   process.exit(1);
 }
 const firstPackage = JSON.parse(readFileSync("packages/language-core/package.json", "utf8"));
-if (firstPackage.name !== "@smm2318/language-core" || firstPackage.version !== "0.1.0") {
+if (firstPackage.name !== "@smm2318/language-core" || firstPackage.version !== "0.1.1") {
   throw new Error("The first NEXUS package must have its expected name and version");
+}
+const rootPackage = JSON.parse(readFileSync("package.json", "utf8"));
+if (rootPackage.dependencies?.["@smm2318/language-core"] !== "file:packages/language-core") {
+  throw new Error("The frontend must depend on the local @smm2318/language-core package");
+}
+const appSource = readFileSync("src/App.tsx", "utf8");
+if (!appSource.includes('from "@smm2318/language-core/monaco"')) {
+  throw new Error("The frontend must import the Monaco adapter from the published package scope");
+}
+if (appSource.includes("@nexus-studio/language-core")) {
+  throw new Error("An obsolete language-core package scope is still referenced");
 }
 const registry = JSON.parse(readFileSync("languages/registry.json", "utf8"));
 if (!Array.isArray(registry.languages) || registry.languages.length < 55) {
