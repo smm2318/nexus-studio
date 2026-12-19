@@ -1,0 +1,30 @@
+name: NEXUS - Repository Hygiene
+on:
+  push:
+    branches: [main]
+    paths: ["**", ".github/workflows/ci-repository-hygiene.yml"]
+  pull_request:
+    paths: ["**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject committed build outputs
+        shell: bash
+        run: |
+          if git ls-files | grep -E '(^|/)(node_modules|target|dist|build|\.dart_tool|\.gradle)/'; then
+            echo "Generated or dependency directories must not be committed."
+            exit 1
+          fi
+      - name: Check whitespace and conflict markers
+        shell: bash
+        run: |
+          git diff --check
+          if git grep -n -E '^(<<<<<<< |=======|>>>>>>> )' -- ':!*.lock'; then
+            echo "Merge conflict markers found."
+            exit 1
+          fi
