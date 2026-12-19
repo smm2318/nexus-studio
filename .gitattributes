@@ -1,4 +1,6 @@
 # Genuine source files are visible to GitHub Linguist.
+*.ts linguist-detectable=true
+*.tsx linguist-detectable=true
 *.kt linguist-detectable=true
 *.dart linguist-detectable=true
 *.ex linguist-detectable=true
