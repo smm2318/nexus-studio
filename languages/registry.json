@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "NEXUS language capability registry. Syntax highlighting may be available before language-server or runtime integration.",
+  "description": "NEXUS language capability registry. Syntax, toolchain discovery, language-server metadata and runtime availability are tracked as separate capabilities.",
   "languages": [
     {
       "id": "typescript",
@@ -578,6 +578,110 @@
         "txt"
       ],
       "monacoId": "plaintext",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "matlab",
+      "name": "MATLAB",
+      "extensions": [
+        "m"
+      ],
+      "monacoId": "matlab",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "fortran",
+      "name": "Fortran",
+      "extensions": [
+        "f",
+        "for",
+        "f90",
+        "f95"
+      ],
+      "monacoId": "fortran",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "zig",
+      "name": "Zig",
+      "extensions": [
+        "zig"
+      ],
+      "monacoId": "zig",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "nim",
+      "name": "Nim",
+      "extensions": [
+        "nim"
+      ],
+      "monacoId": "nim",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "crystal",
+      "name": "Crystal",
+      "extensions": [
+        "cr"
+      ],
+      "monacoId": "crystal",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "solidity",
+      "name": "Solidity",
+      "extensions": [
+        "sol"
+      ],
+      "monacoId": "solidity",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "verilog",
+      "name": "Verilog",
+      "extensions": [
+        "v",
+        "vh"
+      ],
+      "monacoId": "verilog",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "vhdl",
+      "name": "VHDL",
+      "extensions": [
+        "vhd",
+        "vhdl"
+      ],
+      "monacoId": "vhdl",
+      "support": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "groovy-gradle",
+      "name": "Gradle",
+      "extensions": [
+        "gradle"
+      ],
+      "monacoId": "groovy",
       "support": [
         "syntax"
       ]
