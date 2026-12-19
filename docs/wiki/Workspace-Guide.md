@@ -16,6 +16,18 @@ The native backend currently provides commands for:
 
 Path traversal protection is applied to filesystem operations. Keep project files inside the selected workspace unless a feature explicitly supports another location.
 
+## Workspace Core package
+
+The reusable `@smm2318/workspace-core` package provides platform-neutral utilities that can be shared by the desktop UI, tests, and future tooling:
+
+- Normalize relative workspace paths and reject traversal or absolute paths.
+- Validate file and directory entries, including duplicate and parent/child conflicts.
+- Build a deterministic file tree with implicit parent folders.
+- Calculate file, directory, and byte totals.
+- Create and validate schema-versioned workspace manifests.
+
+The package does not access the filesystem itself. Native Tauri commands remain responsible for actual disk operations.
+
 ## Editing
 
 The editor is powered by Monaco Editor and supports common editor workflows such as syntax-aware coloring and language mode selection.
