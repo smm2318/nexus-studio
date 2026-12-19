@@ -1,27 +1,32 @@
 # NEXUS Studio
 
-An early multi-language desktop IDE prototype.
+NEXUS Studio is a Windows-first native IDE built with React, TypeScript, Tauri 2 and Rust.
 
-## Stack
-- React + TypeScript — desktop interface
-- Tauri 2 + Rust — native desktop shell and application core
-- Planned toolchains — Rust, C#, C++, Python, and TypeScript
+## Repository architecture
+- `src/` — desktop IDE interface and Monaco editor.
+- `src-tauri/` — native desktop shell, filesystem commands and extension package management.
+- `packages/` — language, workspace, diagnostics, task, extension, toolchain, LSP, build and process subsystems.
+- `crates/` — reusable Rust core libraries.
+- `languages/` — language registry and external toolchain discovery profiles.
+- `examples/languages/` — real source examples across the supported language catalog.
+- `tooling/go/` — Go-based language registry utilities and tests.
+- `docs/` — architecture and language capability documentation.
+- `.github/workflows/` — independent CI workflows.
 
-## Current prototype
-- Multi-language editor shell with starter snippets
-- Project explorer, inspector, and terminal/output panel
-- Tauri + Rust desktop application scaffold
-
-**Not implemented yet:** actual language execution, compiler discovery, file operations, visual designer, and standalone app packaging. The Run button is currently an explanatory placeholder, not a compiler.
+## Language support
+The catalog contains 59 language and source-format entries. NEXUS includes editor syntax support and starter examples for a broad subset, plus toolchain discovery metadata. External compilers and language servers are not bundled or installed automatically.
 
 ## Development
-Requirements: Node.js, npm, and Rust.
+Requirements: Node.js, npm and Rust for the native desktop build.
 
 ```bash
 npm install
-npm run tauri dev
-```
+npm run dev
+npm run validate:architecture
+npm run validate:languages
+npm run build
+npm run tauri build
+``
 
-Build frontend: `npm run build`
-
-Build Windows installer: `npm run tauri build`
+## Current limitations
+The editor can recognize and tokenize many languages, but full semantic diagnostics, debugger integrations, language-server execution and secure native process supervision are separate milestones. Toolchain profiles describe how tools may be discovered; they do not execute arbitrary commands by themselves.
