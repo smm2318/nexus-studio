@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "description": "Optional language-server launch profiles. These servers must be installed separately and are not bundled.",
+  "servers": [
+    {"id":"typescript-language-server","languageIds":["typescript","javascript"],"executable":"typescript-language-server","args":["--stdio"],"transport":"stdio","installHint":"Install typescript-language-server and typescript."},
+    {"id":"pyright","languageIds":["python"],"executable":"pyright-langserver","args":["--stdio"],"transport":"stdio","installHint":"Install Pyright."},
+    {"id":"rust-analyzer","languageIds":["rust"],"executable":"rust-analyzer","args":[],"transport":"stdio","installHint":"Install rust-analyzer through rustup or your package manager."},
+    {"id":"gopls","languageIds":["go"],"executable":"gopls","args":["serve"],"transport":"stdio","installHint":"Install gopls."},
+    {"id":"clangd","languageIds":["c","cpp","objective-c"],"executable":"clangd","args":["--background-index"],"transport":"stdio","installHint":"Install LLVM clangd."},
+    {"id":"csharp-ls","languageIds":["csharp"],"executable":"csharp-ls","args":[],"transport":"stdio","installHint":"Install csharp-language-server and the .NET SDK."},
+    {"id":"jdtls","languageIds":["java"],"executable":"jdtls","args":[],"transport":"stdio","installHint":"Install Eclipse JDT Language Server and a JDK."},
+    {"id":"kotlin-language-server","languageIds":["kotlin"],"executable":"kotlin-language-server","args":[],"transport":"stdio","installHint":"Install kotlin-language-server."},
+    {"id":"sourcekit-lsp","languageIds":["swift"],"executable":"sourcekit-lsp","args":[],"transport":"stdio","installHint":"Install the Swift toolchain; availability varies by platform."},
+    {"id":"intelephense","languageIds":["php"],"executable":"intelephense","args":["--stdio"],"transport":"stdio","installHint":"Install Intelephense."},
+    {"id":"solargraph","languageIds":["ruby"],"executable":"solargraph","args":["stdio"],"transport":"stdio","installHint":"Install Solargraph."},
+    {"id":"lua-language-server","languageIds":["lua"],"executable":"lua-language-server","args":[],"transport":"stdio","installHint":"Install Lua Language Server."},
+    {"id":"bash-language-server","languageIds":["shell"],"executable":"bash-language-server","args":["start"],"transport":"stdio","installHint":"Install bash-language-server."},
+    {"id":"yaml-language-server","languageIds":["yaml"],"executable":"yaml-language-server","args":["--stdio"],"transport":"stdio","installHint":"Install yaml-language-server."},
+    {"id":"vscode-html-language-server","languageIds":["html"],"executable":"vscode-html-language-server","args":["--stdio"],"transport":"stdio","installHint":"Install the VS Code HTML language server package."},
+    {"id":"vscode-css-language-server","languageIds":["css","scss","less"],"executable":"vscode-css-language-server","args":["--stdio"],"transport":"stdio","installHint":"Install the VS Code CSS language server package."}
+  ]
+}
