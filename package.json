@@ -4,7 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "predev": "npm run build --prefix packages/language-core",
     "dev": "vite",
+    "prebuild": "npm run build --prefix packages/language-core",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
@@ -14,6 +16,7 @@
     "test": "node --test tests/languages/registry.test.mjs"
   },
   "dependencies": {
+    "@nexus-studio/language-core": "file:packages/language-core",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
