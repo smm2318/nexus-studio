@@ -11,7 +11,12 @@ on:
       - "package.json"
       - "vite.config.ts"
       - "tsconfig.json"
-      - ".github/workflows/build-windows.yml"
+      - "packages/**"
+      - "crates/**"
+      - "languages/**"
+      - "tooling/**"
+      - "docs/**"
+      - ".github/workflows/**"
 
 concurrency:
   group: nexus-windows-build
