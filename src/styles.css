@@ -162,3 +162,10 @@ button, input, select, textarea { font: inherit; }
 .extension-card-footer .extension-install,.extension-card-footer .extension-installed { display:inline-flex; align-items:center; gap:4px; padding:4px 7px; border:1px solid #46658a; border-radius:4px; color:#c5dcf4; background:#293b50; font-size:10px; cursor:pointer; }
 .extension-card-footer .extension-installed { border-color:#3c6552; color:#a8d7bd; background:#26372f; cursor:default; }
 .extension-card-footer .extension-install:disabled { opacity:.5; cursor:default; }
+
+
+/* Installed extension manifest metadata */
+.installed-extension-info { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.installed-extension-meta,
+.installed-extension-events { color: var(--text-muted); font-size: 10px; line-height: 1.45; overflow-wrap: anywhere; }
+.installed-extension-events { color: var(--text-secondary); }
