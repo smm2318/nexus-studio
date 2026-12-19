@@ -55,7 +55,7 @@ The package is ESM-first and ships JavaScript, TypeScript declarations, and sour
 
 ## Status
 
-Version 0.1.0 is the initial public API candidate. API stability is not guaranteed until 1.0.0.
+Version 0.1.1 is an early public API candidate. API stability is not guaranteed until 1.0.0. API stability is not guaranteed until 1.0.0.
 
 ## License
 
