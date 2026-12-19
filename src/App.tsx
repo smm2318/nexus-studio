@@ -1,7 +1,11 @@
 import { useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
-import Editor from "@monaco-editor/react";
+import Editor, { loader } from "@monaco-editor/react";
+import * as monaco from "monaco-editor";
+
+// Bundle Monaco locally so the editor works without a CDN or network connection.
+loader.config({ monaco });
 import {
   Activity, AppWindow, ArrowDown, ArrowLeft, ArrowRight, Bell, Braces, Bug,
   Check, ChevronDown, ChevronRight, CircleHelp, Code2, Command, Copy,
