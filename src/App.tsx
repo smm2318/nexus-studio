@@ -8,7 +8,7 @@ import * as monaco from "monaco-editor";
 loader.config({ monaco });
 
 const customLanguageKeywords: Record<string, string[]> = {
-  objective-c: ["@interface", "@implementation", "@end", "self", "nil", "NSObject"],
+  "objective-c": ["@interface", "@implementation", "@end", "self", "nil", "NSObject"],
   assembly: ["mov", "lea", "push", "pop", "call", "ret", "jmp", "cmp"],
   wasm: ["module", "func", "param", "result", "local", "memory", "export", "import"],
   perl: ["my", "our", "sub", "use", "package", "strict", "return"],
@@ -39,7 +39,7 @@ for (const [id, keywords] of Object.entries(customLanguageKeywords)) {
     tokenizer: {
       root: [
         [/[a-zA-Z_$][\\w$]*/, { cases: { "@keywords": "keyword", "@default": "identifier" } }],
-        [/"([^"\\\\]|\\\\.)*"/, "string"],
+        [/"([^"\\]|\\.)*"/, "string"],
         [/'([^'\\\\]|\\\\.)*'/, "string"],
         [/\\b\\d+(\\.\\d+)?\\b/, "number"],
         [/\\/\\/.*$/, "comment"],
