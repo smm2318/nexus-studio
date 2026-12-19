@@ -121,6 +121,10 @@ struct InstalledExtension {
     version: String,
     display_name: String,
     description: String,
+    activation_events: Vec<String>,
+    contributed_commands: Vec<String>,
+    contributed_languages: Vec<String>,
+    vscode_engine: String,
 }
 
 fn valid_extension_segment(value: &str) -> bool {
@@ -149,6 +153,27 @@ fn extension_from_manifest(manifest: &serde_json::Value) -> Result<InstalledExte
     if !valid_extension_segment(&namespace) || !valid_extension_segment(&name) || !valid_extension_segment(&version) {
         return Err("The VSIX manifest has an invalid publisher, name, or version.".into());
     }
+    let activation_events = manifest.get("activationEvents")
+        .and_then(|value| value.as_array())
+        .map(|items| items.iter().filter_map(|item| item.as_str().map(str::to_string)).collect())
+        .unwrap_or_default();
+    let contributes = manifest.get("contributes");
+    let contributed_commands = contributes
+        .and_then(|value| value.get("commands"))
+        .and_then(|value| value.as_array())
+        .map(|items| items.iter().filter_map(|item| item.get("command").and_then(|v| v.as_str()).map(str::to_string)).collect())
+        .unwrap_or_default();
+    let contributed_languages = contributes
+        .and_then(|value| value.get("languages"))
+        .and_then(|value| value.as_array())
+        .map(|items| items.iter().filter_map(|item| item.get("id").and_then(|v| v.as_str()).map(str::to_string)).collect())
+        .unwrap_or_default();
+    let vscode_engine = manifest.get("engines")
+        .and_then(|value| value.get("vscode"))
+        .and_then(|value| value.as_str())
+        .unwrap_or("")
+        .to_string();
+
     Ok(InstalledExtension {
         namespace,
         name,
@@ -158,6 +183,10 @@ fn extension_from_manifest(manifest: &serde_json::Value) -> Result<InstalledExte
             if value.is_empty() { string_field("name") } else { value }
         },
         description: string_field("description"),
+        activation_events,
+        contributed_commands,
+        contributed_languages,
+        vscode_engine,
     })
 }
 
