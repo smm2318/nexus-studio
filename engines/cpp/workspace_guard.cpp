@@ -11,7 +11,7 @@ bool is_safe_relative_path(const std::string& value) {
     if (value.find(':') != std::string::npos) return false;
     std::string segment;
     for (char character : value) {
-        if (character == '/' || character == '\\\\') {
+        if (character == '/' || character == '\\') {
             if (segment == ".." || segment == ".") return false;
             segment.clear();
         } else {
