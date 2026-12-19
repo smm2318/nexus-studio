@@ -207,7 +207,8 @@ async fn install_extension(
     let file_name = format!("{}.{}-{}.vsix", installed.namespace, installed.name, installed.version);
     let target = directory.join(file_name);
     let temporary = target.with_extension("vsix.part");
-    fs::write(&temporary, archive.into_inner()).map_err(|e| format!("Cannot save VSIX package: {e}"))?;
+    let package_bytes = archive.into_inner().into_inner();
+    fs::write(&temporary, package_bytes).map_err(|e| format!("Cannot save VSIX package: {e}"))?;
     if target.exists() {
         fs::remove_file(&target).map_err(|e| format!("Cannot replace existing VSIX: {e}"))?;
     }
