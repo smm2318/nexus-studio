@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "description": "Toolchain discovery profiles. Entries describe external tools; they do not bundle or install compilers.",
+  "toolchains": [
+    {"id":"node","languageIds":["javascript","typescript"],"kind":"runtime","executable":"node","versionArgs":["--version"],"platform":["windows","linux","macos"],"detection":"path","notes":"Node.js runtime; TypeScript compilation additionally needs tsc."},
+    {"id":"typescript","languageIds":["typescript"],"kind":"compiler","executable":"tsc","versionArgs":["--version"],"buildArgs":["--noEmit","{file}"],"platform":["windows","linux","macos"],"detection":"path","notes":"Install TypeScript in the project or globally."},
+    {"id":"python","languageIds":["python"],"kind":"interpreter","executable":"python","versionArgs":["--version"],"runArgs":["{file}"],"platform":["windows","linux","macos"],"detection":"path","notes":"On some systems the executable is python3 or py."},
+    {"id":"rust","languageIds":["rust"],"kind":"compiler","executable":"cargo","versionArgs":["--version"],"buildArgs":["build"],"platform":["windows","linux","macos"],"detection":"path","notes":"Requires the Rust toolchain."},
+    {"id":"go","languageIds":["go"],"kind":"compiler","executable":"go","versionArgs":["version"],"buildArgs":["build","{file}"],"platform":["windows","linux","macos"],"detection":"path","notes":"Go toolchain."},
+    {"id":"dotnet","languageIds":["csharp","fsharp"],"kind":"compiler","executable":"dotnet","versionArgs":["--version"],"buildArgs":["build"],"platform":["windows","linux","macos"],"detection":"path","notes":"Requires .NET SDK and a project file."},
+    {"id":"clang","languageIds":["c","cpp","objective-c"],"kind":"compiler","executable":"clang++","versionArgs":["--version"],"buildArgs":["{file}","-o","nexus-output"],"platform":["windows","linux","macos"],"detection":"path","notes":"Use clang for C and clang++ for C++; tool selection is platform-dependent."},
+    {"id":"java","languageIds":["java"],"kind":"compiler","executable":"javac","versionArgs":["-version"],"buildArgs":["{file}"],"platform":["windows","linux","macos"],"detection":"path","notes":"Requires a JDK."},
+    {"id":"kotlin","languageIds":["kotlin"],"kind":"compiler","executable":"kotlinc","versionArgs":["-version"],"buildArgs":["{file}","-include-runtime","-d","app.jar"],"platform":["windows","linux","macos"],"detection":"path","notes":"Kotlin compiler."},
+    {"id":"swift","languageIds":["swift"],"kind":"compiler","executable":"swift","versionArgs":["--version"],"runArgs":["{file}"],"platform":["windows","linux","macos"],"detection":"path","notes":"Swift toolchain availability depends on platform."},
+    {"id":"php","languageIds":["php"],"kind":"interpreter","executable":"php","versionArgs":["--version"],"runArgs":["{file}"],"platform":["windows","linux","macos"],"detection":"path","notes":"PHP CLI."},
+    {"id":"ruby","languageIds":["ruby"],"kind":"interpreter","executable":"ruby","versionArgs":["--version"],"runArgs":["{file}"],"platform":["windows","linux","macos"],"detection":"path","notes":"Ruby runtime."},
+    {"id":"lua","languageIds":["lua"],"kind":"interpreter","executable":"lua","versionArgs":["-v"],"runArgs":["{file}"],"platform":["windows","linux","macos"],"detection":"path","notes":"Lua runtime."},
+    {"id":"dart","languageIds":["dart"],"kind":"runtime","executable":"dart","versionArgs":["--version"],"runArgs":["run","{file}"],"platform":["windows","linux","macos"],"detection":"path","notes":"Dart SDK."},
+    {"id":"r","languageIds":["r"],"kind":"interpreter","executable":"Rscript","versionArgs":["--version"],"runArgs":["{file}"],"platform":["windows","linux","macos"],"detection":"path","notes":"R runtime."},
+    {"id":"julia","languageIds":["julia"],"kind":"interpreter","executable":"julia","versionArgs":["--version"],"runArgs":["{file}"],"platform":["windows","linux","macos"],"detection":"path","notes":"Julia runtime."},
+    {"id":"elixir","languageIds":["elixir"],"kind":"runtime","executable":"elixir","versionArgs":["--version"],"runArgs":["{file}"],"platform":["windows","linux","macos"],"detection":"path","notes":"Elixir and Erlang/OTP."},
+    {"id":"haskell","languageIds":["haskell"],"kind":"compiler","executable":"ghc","versionArgs":["--version"],"buildArgs":["{file}"],"platform":["windows","linux","macos"],"detection":"path","notes":"GHC compiler."},
+    {"id":"ocaml","languageIds":["ocaml"],"kind":"compiler","executable":"ocamlc","versionArgs":["--version"],"buildArgs":["{file}"],"platform":["windows","linux","macos"],"detection":"path","notes":"OCaml compiler."},
+    {"id":"perl","languageIds":["perl"],"kind":"interpreter","executable":"perl","versionArgs":["--version"],"runArgs":["{file}"],"platform":["windows","linux","macos"],"detection":"path","notes":"Perl runtime."},
+    {"id":"powershell","languageIds":["powershell"],"kind":"interpreter","executable":"pwsh","versionArgs":["--version"],"runArgs":["-File","{file}"],"platform":["windows","linux","macos"],"detection":"path","notes":"PowerShell 7 executable."},
+    {"id":"bash","languageIds":["shell"],"kind":"interpreter","executable":"bash","versionArgs":["--version"],"runArgs":["{file}"],"platform":["windows","linux","macos"],"detection":"path","notes":"On Windows, Bash usually comes from Git for Windows or WSL."}
+  ]
+}
