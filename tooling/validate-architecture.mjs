@@ -1,20 +1,31 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 const required = [
   "packages/language-core/src/index.ts",
+  "packages/language-core/src/snippets.ts",
   "packages/workspace-core/src/index.ts",
   "packages/extension-sdk/src/index.ts",
   "packages/task-engine/src/index.ts",
   "packages/diagnostics/src/index.ts",
+  "packages/toolchain-core/src/index.ts",
+  "packages/lsp-bridge/src/index.ts",
+  "packages/build-core/src/index.ts",
+  "packages/project-system/src/index.ts",
+  "packages/process-core/src/index.ts",
   "crates/nexus-core/src/lib.rs",
   "languages/registry.json",
+  "languages/toolchains.json",
   "tooling/go/main.go",
-  "docs/architecture.md"
+  "docs/architecture.md",
+  "docs/language-support.md",
+  "examples/languages/hello.rs"
 ];
 const missing = required.filter((path) => !existsSync(join(process.cwd(), path)));
 if (missing.length) { console.error("Missing architecture files:", missing.join(", ")); process.exit(1); }
 const registry = JSON.parse(readFileSync("languages/registry.json", "utf8"));
-if (!Array.isArray(registry.languages) || registry.languages.length < 30) throw new Error("Language registry must contain at least 30 languages");
+if (!Array.isArray(registry.languages) || registry.languages.length < 55) throw new Error("Language registry must contain at least 55 languages");
+const examples = readdirSync("examples/languages").filter((file) => file.startsWith("hello."));
+if (examples.length < 20) throw new Error("Expected at least 20 language examples");
 const goFiles = ["main.go","registry.go","detect.go","validate.go","registry_test.go"];
 for (const file of goFiles) if (!existsSync(join("tooling/go", file))) throw new Error("Missing Go source: " + file);
-console.log(`Architecture OK: ${registry.languages.length} languages, ${required.length} core files, 5 Go source files.`);
+console.log(`Architecture OK: ${registry.languages.length} languages, ${examples.length} examples, ${required.length} core files.`);
