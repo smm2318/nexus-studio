@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "editor": {
+    "fontSize": 14,
+    "tabSize": 2,
+    "wordWrap": "off",
+    "minimap": true
+  },
+  "appearance": {
+    "theme": "dark",
+    "activityBar": true
+  },
+  "terminal": {
+    "fontFamily": "monospace",
+    "scrollback": 5000
+  },
+  "workspace": {
+    "exclude": [
+      ".git",
+      "node_modules",
+      "target"
+    ],
+    "maxFileBytes": 5242880
+  }
+}

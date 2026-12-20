@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "defaultDecision": "deny",
+  "recheckOnEveryRequest": true,
+  "permissions": [
+    {
+      "id": "editor.read",
+      "risk": "low"
+    },
+    {
+      "id": "editor.write",
+      "risk": "medium"
+    },
+    {
+      "id": "workspace.read",
+      "risk": "medium"
+    },
+    {
+      "id": "workspace.write",
+      "risk": "high"
+    },
+    {
+      "id": "process.spawn",
+      "risk": "critical"
+    }
+  ],
+  "audit": {
+    "recordDenied": true,
+    "recordGranted": true,
+    "includePayload": false
+  }
+}

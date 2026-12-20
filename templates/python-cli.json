@@ -1,0 +1,26 @@
+{
+  "id": "python-cli",
+  "name": "Python CLI",
+  "language": "python",
+  "description": "Simple Python command-line starter.",
+  "files": [
+    {
+      "path": "main.py",
+      "content": "def main(): print(123)"
+    },
+    {
+      "path": "pyproject.toml",
+      "content": "Python project manifest template."
+    },
+    {
+      "path": "README.md",
+      "content": "Python CLI starter project."
+    }
+  ],
+  "commands": [
+    {
+      "id": "run",
+      "label": "Run Python file"
+    }
+  ]
+}

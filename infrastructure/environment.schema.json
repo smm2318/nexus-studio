@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NEXUS Build Environment",
+  "type": "object",
+  "required": [
+    "nodeMajor",
+    "rustChannel",
+    "target"
+  ],
+  "properties": {
+    "nodeMajor": {
+      "type": "integer",
+      "minimum": 20
+    },
+    "rustChannel": {
+      "enum": [
+        "stable"
+      ]
+    },
+    "target": {
+      "enum": [
+        "x86_64-pc-windows-msvc",
+        "x86_64-unknown-linux-gnu",
+        "aarch64-apple-darwin"
+      ]
+    },
+    "signingEnabled": {
+      "type": "boolean"
+    },
+    "telemetryEnabled": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "additionalProperties": false
+}

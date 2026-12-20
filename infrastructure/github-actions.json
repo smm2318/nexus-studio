@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "requiredChecks": [
+    "NEXUS - TypeScript Frontend",
+    "NEXUS - Rust Core",
+    "NEXUS - Security Analysis",
+    "Build NEXUS Studio for Windows"
+  ],
+  "branchPolicy": {
+    "target": "main",
+    "requirePullRequest": true,
+    "requireChecks": true,
+    "allowForcePush": false
+  },
+  "artifactRetentionDays": 14
+}

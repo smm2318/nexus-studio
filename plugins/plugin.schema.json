@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NEXUS Plugin",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "entry"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "entry": {
+      "type": "string"
+    },
+    "permissions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "contributes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "commands",
+          "views",
+          "languages",
+          "themes"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

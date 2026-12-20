@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DAP Session Descriptor",
+  "type": "object",
+  "required": [
+    "adapterId",
+    "transport",
+    "program"
+  ],
+  "properties": {
+    "adapterId": {
+      "type": "string"
+    },
+    "transport": {
+      "enum": [
+        "stdio",
+        "named-pipe"
+      ]
+    },
+    "program": {
+      "type": "string"
+    },
+    "args": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "requestTimeoutMs": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 120000,
+      "default": 10000
+    },
+    "supportsRunInTerminal": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "additionalProperties": false
+}

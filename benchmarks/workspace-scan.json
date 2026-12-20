@@ -1,0 +1,31 @@
+{
+  "id": "workspace-scan",
+  "description": "Measure indexing a synthetic workspace.",
+  "unit": "milliseconds",
+  "fixtures": [
+    {
+      "name": "small",
+      "files": 100
+    },
+    {
+      "name": "medium",
+      "files": 2000
+    },
+    {
+      "name": "large",
+      "files": 10000
+    }
+  ],
+  "metrics": [
+    "elapsed",
+    "visitedEntries",
+    "skippedEntries",
+    "errors"
+  ],
+  "followSymlinks": false,
+  "excluded": [
+    "node_modules",
+    ".git",
+    "target"
+  ]
+}

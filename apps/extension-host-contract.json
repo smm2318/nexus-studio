@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "status": "contract-only",
+  "execution": "isolated-process-required",
+  "hostResponsibilities": [
+    "manifest-validation",
+    "dependency-resolution",
+    "permission-consent",
+    "message-routing",
+    "crash-isolation"
+  ],
+  "transport": {
+    "kind": "json-rpc",
+    "maxMessageBytes": 1048576
+  },
+  "forbiddenAssumptions": [
+    "in-process-loading",
+    "implicit-filesystem-access",
+    "implicit-network-access"
+  ]
+}

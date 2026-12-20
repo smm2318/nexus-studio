@@ -1,0 +1,20 @@
+{
+  "id": "nexus.workspace",
+  "version": 1,
+  "capabilities": [
+    "open-folder",
+    "tree-navigation",
+    "read-text-file",
+    "write-text-file",
+    "project-manifest"
+  ],
+  "limits": {
+    "maxTextFileBytes": 5242880,
+    "maxTreeEntries": 20000
+  },
+  "pathPolicy": {
+    "relativePathsOnly": true,
+    "rejectParentTraversal": true,
+    "canonicalizeBeforeAccess": true
+  }
+}

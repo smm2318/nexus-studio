@@ -1,0 +1,4 @@
+export type MarketplaceQuery={text?:string;category?:string;limit?:number};
+export type MarketplaceEntry={id:string;version:string;publisher:string;description?:string};
+export function normalizeMarketplaceQuery(query:MarketplaceQuery){const text=query.text?.trim().slice(0,120)??'';const category=query.category?.trim().toLowerCase();const limit=Math.max(1,Math.min(50,Math.trunc(query.limit??20)));return {text,...(category?{category}:{}),limit};}
+export function validateMarketplaceEntry(entry:MarketplaceEntry):string[]{const errors:string[]=[];if(!/^[a-z0-9][a-z0-9.-]+$/.test(entry.id))errors.push('Invalid extension id');if(!entry.publisher.trim())errors.push('Publisher is required');if(!entry.version.includes('.'))errors.push('Version must be semantic');if((entry.description?.length??0)>2000)errors.push('Description is too long');return errors;}

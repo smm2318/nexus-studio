@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "flags": {
+    "workspace.search": {
+      "default": false,
+      "stage": "planned"
+    },
+    "debugger.dap": {
+      "default": false,
+      "stage": "planned"
+    },
+    "extensions.isolatedHost": {
+      "default": false,
+      "stage": "contract"
+    },
+    "terminal.interactive": {
+      "default": false,
+      "stage": "planned"
+    },
+    "editor.inlineDiagnostics": {
+      "default": false,
+      "stage": "planned"
+    }
+  }
+}

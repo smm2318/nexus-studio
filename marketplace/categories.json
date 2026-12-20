@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "languages",
+      "label": "Programming Languages"
+    },
+    {
+      "id": "themes",
+      "label": "Themes"
+    },
+    {
+      "id": "formatters",
+      "label": "Formatters"
+    },
+    {
+      "id": "linters",
+      "label": "Linters"
+    },
+    {
+      "id": "debuggers",
+      "label": "Debuggers"
+    },
+    {
+      "id": "productivity",
+      "label": "Productivity"
+    }
+  ]
+}

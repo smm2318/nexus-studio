@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "performanceBudgets": {
+    "editorStartupP95Ms": 2500,
+    "workspaceScanPerThousandFilesMs": 400,
+    "commandDispatchP95Ms": 50
+  },
+  "memoryBudgets": {
+    "idleMiB": 500,
+    "workspaceIndexMiB": 256
+  },
+  "note": "Targets for future automated measurement only."
+}

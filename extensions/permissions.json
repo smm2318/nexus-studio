@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "permissions": [
+    {
+      "id": "workspace.read",
+      "risk": "low"
+    },
+    {
+      "id": "workspace.write",
+      "risk": "medium"
+    },
+    {
+      "id": "terminal.execute",
+      "risk": "high"
+    },
+    {
+      "id": "network.request",
+      "risk": "medium"
+    }
+  ],
+  "defaults": [],
+  "policy": "explicit-user-consent-required"
+}

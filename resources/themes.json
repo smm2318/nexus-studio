@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "themes": [
+    {
+      "id": "nexus-dark",
+      "label": "NEXUS Dark",
+      "kind": "dark",
+      "colors": {
+        "editorBackground": "#17191f",
+        "panelBackground": "#20232b",
+        "foreground": "#e7e9ef",
+        "accent": "#8b7cf6"
+      }
+    },
+    {
+      "id": "nexus-light",
+      "label": "NEXUS Light",
+      "kind": "light",
+      "colors": {
+        "editorBackground": "#ffffff",
+        "panelBackground": "#f4f5f8",
+        "foreground": "#20232b",
+        "accent": "#6554c0"
+      }
+    }
+  ]
+}

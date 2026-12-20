@@ -1,0 +1,30 @@
+{
+  "id": "rust-cli",
+  "name": "Rust CLI",
+  "language": "rust",
+  "description": "Small Rust command-line starter.",
+  "files": [
+    {
+      "path": "src/main.rs",
+      "content": "fn main() { println!(123); }"
+    },
+    {
+      "path": "Cargo.toml",
+      "content": "Rust package manifest template."
+    },
+    {
+      "path": "README.md",
+      "content": "Rust CLI starter project."
+    }
+  ],
+  "commands": [
+    {
+      "id": "build",
+      "label": "Cargo build"
+    },
+    {
+      "id": "test",
+      "label": "Cargo test"
+    }
+  ]
+}

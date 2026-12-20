@@ -1,0 +1,2 @@
+export type ResourceDescriptor={id:string;kind:'theme'|'icon'|'snippet';path:string};
+export function validateResourceIndex(items:ResourceDescriptor[]):string[]{const errors:string[]=[];const ids=new Set<string>();for(const item of items){if(ids.has(item.id))errors.push('Duplicate resource id: '+item.id);ids.add(item.id);if(!item.path.startsWith('resources/')||item.path.includes('..'))errors.push('Unsafe resource path: '+item.path);}return errors;}
