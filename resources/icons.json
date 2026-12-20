@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "iconSet": "lucide-react",
+  "aliases": {
+    "file": "file-code",
+    "folder": "folder",
+    "run": "play",
+    "debug": "bug",
+    "extensions": "blocks",
+    "settings": "settings"
+  },
+  "policy": "Use semantic aliases; avoid embedding third-party icon binaries."
+}

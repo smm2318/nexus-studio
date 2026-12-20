@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "languages": {
+    "javascript": [
+      {
+        "prefix": "log",
+        "description": "Console log statement",
+        "body": [
+          "console.log($1);"
+        ]
+      }
+    ],
+    "python": [
+      {
+        "prefix": "main",
+        "description": "Main guard",
+        "body": [
+          "if __name__ == main:",
+          "    $0"
+        ]
+      }
+    ],
+    "rust": [
+      {
+        "prefix": "fn",
+        "description": "Function",
+        "body": [
+          "fn name() {",
+          "    $0",
+          "}"
+        ]
+      }
+    ]
+  }
+}

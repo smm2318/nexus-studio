@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "platforms": {
+    "windows": [
+      {
+        "command": "workbench.commandPalette",
+        "keys": [
+          "Ctrl",
+          "Shift",
+          "P"
+        ]
+      },
+      {
+        "command": "workbench.save",
+        "keys": [
+          "Ctrl",
+          "S"
+        ]
+      },
+      {
+        "command": "editor.find",
+        "keys": [
+          "Ctrl",
+          "F"
+        ]
+      },
+      {
+        "command": "workbench.quickOpen",
+        "keys": [
+          "Ctrl",
+          "P"
+        ]
+      }
+    ],
+    "macos": [
+      {
+        "command": "workbench.commandPalette",
+        "keys": [
+          "Meta",
+          "Shift",
+          "P"
+        ]
+      },
+      {
+        "command": "workbench.save",
+        "keys": [
+          "Meta",
+          "S"
+        ]
+      }
+    ]
+  }
+}

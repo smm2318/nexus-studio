@@ -1,0 +1,17 @@
+{
+  "id": "editor-startup",
+  "description": "Measure app-ready to editor-ready latency.",
+  "unit": "milliseconds",
+  "samples": 30,
+  "warmup": 5,
+  "budget": {
+    "p50": 1500,
+    "p95": 2500
+  },
+  "metadata": [
+    "os",
+    "cpu",
+    "memoryGiB",
+    "buildCommit"
+  ]
+}

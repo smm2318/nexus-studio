@@ -1,0 +1,18 @@
+{
+  "id": "nexus-studio",
+  "shell": "tauri-2",
+  "frontend": {
+    "framework": "react",
+    "editor": "monaco"
+  },
+  "nativeBridge": {
+    "language": "rust",
+    "entrypoint": "src-tauri/src/main.rs"
+  },
+  "capabilities": [
+    "workspace",
+    "editor",
+    "native-runner",
+    "extension-metadata"
+  ]
+}

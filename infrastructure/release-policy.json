@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "tagPattern": "vMAJOR.MINOR.PATCH",
+  "releaseRequirements": [
+    "all-required-checks-green",
+    "release-notes-reviewed",
+    "artifact-attached",
+    "known-limitations-documented"
+  ],
+  "channels": [
+    "stable",
+    "preview"
+  ],
+  "stableRequiresApproval": true
+}

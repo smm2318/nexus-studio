@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LSP Session Descriptor",
+  "type": "object",
+  "required": [
+    "id",
+    "transport",
+    "command",
+    "args"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "transport": {
+      "enum": [
+        "stdio",
+        "named-pipe"
+      ]
+    },
+    "command": {
+      "type": "string",
+      "minLength": 1
+    },
+    "args": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "initializationOptions": {
+      "type": "object"
+    },
+    "maxMessageBytes": {
+      "type": "integer",
+      "minimum": 1024,
+      "maximum": 4194304,
+      "default": 1048576
+    }
+  },
+  "additionalProperties": false
+}

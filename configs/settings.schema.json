@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NEXUS User Settings",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "editor": {
+      "type": "object",
+      "properties": {
+        "fontSize": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 32
+        },
+        "tabSize": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "wordWrap": {
+          "enum": [
+            "off",
+            "on",
+            "wordWrapColumn",
+            "bounded"
+          ]
+        },
+        "minimap": {
+          "type": "boolean"
+        }
+      }
+    },
+    "appearance": {
+      "type": "object",
+      "properties": {
+        "theme": {
+          "enum": [
+            "dark",
+            "light",
+            "system"
+          ]
+        }
+      }
+    },
+    "workspace": {
+      "type": "object",
+      "properties": {
+        "maxFileBytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 5242880
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "typescript-app",
+  "name": "TypeScript Application",
+  "language": "typescript",
+  "description": "Minimal strict TypeScript starter.",
+  "files": [
+    {
+      "path": "src/index.ts",
+      "content": "export function main(): void { console.log(123); }"
+    },
+    {
+      "path": "tsconfig.json",
+      "content": "Strict TypeScript compiler settings."
+    },
+    {
+      "path": "README.md",
+      "content": "TypeScript starter project."
+    }
+  ],
+  "commands": [
+    {
+      "id": "build",
+      "label": "Build TypeScript"
+    }
+  ]
+}
