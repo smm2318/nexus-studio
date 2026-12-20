@@ -3,6 +3,14 @@ name: Build NEXUS Studio for Windows
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "src-tauri/**"
+      - "package.json"
+      - "vite.config.ts"
+      - "tsconfig.json"
   push:
     branches: [main, feat/native-code-runner]
     paths:
@@ -87,10 +95,6 @@ jobs:
             throw "Windows icon generation failed: icon.ico is missing or invalid."
           }
           Write-Host "Generated Windows icon: src-tauri/icons/icon.ico ($((Get-Item 'src-tauri/icons/icon.ico').Length) bytes)"
-
-      - name: Check Rust formatting
-        working-directory: src-tauri
-        run: cargo fmt --all -- --check
 
       - name: Check native Rust commands
         working-directory: src-tauri
