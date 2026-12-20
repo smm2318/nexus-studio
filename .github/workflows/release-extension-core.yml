@@ -1,0 +1,47 @@
+name: Release - NEXUS Extension Core
+on:
+  push:
+    tags: ["extension-core-v*"]
+permissions:
+  contents: write
+jobs:
+  package-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install package development dependencies
+        working-directory: packages/extension-core
+        run: npm install --no-audit --no-fund
+      - name: Build and test package
+        working-directory: packages/extension-core
+        run: npm test
+      - name: Verify tag matches package version
+        id: metadata
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./packages/extension-core/package.json').version")
+          EXPECTED="extension-core-v$VERSION"
+          if [ "$GITHUB_REF_NAME" != "$EXPECTED" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package version $EXPECTED"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Create package archive
+        id: package
+        working-directory: packages/extension-core
+        shell: bash
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          ASSET="$RUNNER_TEMP/smm2318-extension-core-${{ steps.metadata.outputs.version }}.tgz"
+          test -s "$ASSET"
+          echo "asset=$ASSET" >> "$GITHUB_OUTPUT"
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "@smm2318/extension-core v${{ steps.metadata.outputs.version }}"
+          generate_release_notes: true
+          files: ${{ steps.package.outputs.asset }}
+          fail_on_unmatched_files: true

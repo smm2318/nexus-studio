@@ -18,6 +18,13 @@ The packages directory contains reusable components with explicit public exports
 - Module format: ESM
 - Runtime dependencies: none
 
+### @smm2318/extension-core
+- Directory: `packages/extension-core`
+- Version: 0.1.0
+- Purpose: extension manifest validation, NEXUS compatibility, semantic version ranges, dependency planning, permission decisions, and registry lifecycle operations.
+- Module format: ESM
+- Runtime dependencies: none
+
 See each package README for installation and API examples.
 
 ## Package requirements

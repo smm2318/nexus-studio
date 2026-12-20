@@ -22,3 +22,8 @@ NEXUS Studio does not yet provide full VS Code extension API compatibility or a 
 - Review an extension's permissions and source where possible.
 - Keep NEXUS Studio updated.
 - Report installation or compatibility problems with the extension identifier and relevant logs.
+
+
+## Extension management core
+
+The `@smm2318/extension-core` package provides manifest validation, NEXUS version compatibility checks, dependency planning, explicit permission decisions, and installed-extension registry operations. It does not execute extension code or implement the VS Code Extension API. A separately sandboxed extension host is required for execution.
