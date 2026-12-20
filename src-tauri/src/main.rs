@@ -460,16 +460,14 @@ fn run_native_file(project_root: String, relative_path: String) -> Result<RunRes
             command
         }
         "rs" => {
-            let executable_name = if cfg!(windows) { "nexus-run-rust.exe" } else { "nexus-run-rust" };
-            let executable = std::env::temp_dir().join(format!(
-                "{}-{}-{}",
-                executable_name,
-                std::process::id(),
-                std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
-                    .unwrap_or_default().as_nanos()
-            ));
+            let executable_name = if cfg!(windows) {
+                format!("nexus-run-rust-{}-{}.exe", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos())
+            } else {
+                format!("nexus-run-rust-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos())
+            };
+            let executable = std::env::temp_dir().join(executable_name);
             let mut compiler = Command::new("rustc");
-            compiler.arg(&source).arg("-o").arg(&executable).current_dir(&root);
+            compiler.arg("--edition=2021").arg(&source).arg("-o").arg(&executable).current_dir(&root);
             let compile = execute_bounded(compiler, Duration::from_secs(60), "rustc compile".into())?;
             if compile.timed_out || compile.exit_code != Some(0) {
                 let _ = fs::remove_file(&executable);
@@ -482,14 +480,12 @@ fn run_native_file(project_root: String, relative_path: String) -> Result<RunRes
             return result;
         }
         "c" | "h" => {
-            let executable_name = if cfg!(windows) { "nexus-run-c.exe" } else { "nexus-run-c" };
-            let executable = std::env::temp_dir().join(format!(
-                "{}-{}-{}",
-                executable_name,
-                std::process::id(),
-                std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
-                    .unwrap_or_default().as_nanos()
-            ));
+            let executable_name = if cfg!(windows) {
+                format!("nexus-run-c-{}-{}.exe", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos())
+            } else {
+                format!("nexus-run-c-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos())
+            };
+            let executable = std::env::temp_dir().join(executable_name);
             let mut compiler = Command::new("gcc");
             compiler.arg(&source).arg("-o").arg(&executable).current_dir(&root);
             let compile = execute_bounded(compiler, Duration::from_secs(60), "gcc compile".into())?;
@@ -504,14 +500,12 @@ fn run_native_file(project_root: String, relative_path: String) -> Result<RunRes
             return result;
         }
         "cpp" | "cc" | "cxx" => {
-            let executable_name = if cfg!(windows) { "nexus-run-cpp.exe" } else { "nexus-run-cpp" };
-            let executable = std::env::temp_dir().join(format!(
-                "{}-{}-{}",
-                executable_name,
-                std::process::id(),
-                std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
-                    .unwrap_or_default().as_nanos()
-            ));
+            let executable_name = if cfg!(windows) {
+                format!("nexus-run-cpp-{}-{}.exe", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos())
+            } else {
+                format!("nexus-run-cpp-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos())
+            };
+            let executable = std::env::temp_dir().join(executable_name);
             let mut compiler = Command::new("g++");
             compiler.arg(&source).arg("-o").arg(&executable).current_dir(&root);
             let compile = execute_bounded(compiler, Duration::from_secs(60), "g++ compile".into())?;
