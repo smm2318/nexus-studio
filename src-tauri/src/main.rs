@@ -340,6 +340,201 @@ fn app_info() -> &'static str {
     "NEXUS Studio native filesystem and extension storage are online."
 }
 
+
+#[derive(Serialize)]
+struct RunResult {
+    stdout: String,
+    stderr: String,
+    exit_code: Option<i32>,
+    duration_ms: u128,
+    timed_out: bool,
+    command: String,
+}
+
+const RUN_OUTPUT_LIMIT: usize = 1024 * 1024;
+
+fn read_capped<R: Read>(mut reader: R) -> std::io::Result<Vec<u8>> {
+    let mut stored = Vec::new();
+    let mut buffer = [0u8; 8192];
+    loop {
+        let count = reader.read(&mut buffer)?;
+        if count == 0 { break; }
+        let remaining = RUN_OUTPUT_LIMIT.saturating_sub(stored.len());
+        if remaining > 0 {
+            stored.extend_from_slice(&buffer[..count.min(remaining)]);
+        }
+    }
+    Ok(stored)
+}
+
+fn execute_bounded(
+    mut command: std::process::Command,
+    timeout: std::time::Duration,
+    label: String,
+) -> Result<RunResult, String> {
+    use std::process::Stdio;
+    use std::time::{Duration, Instant};
+
+    command.stdout(Stdio::piped()).stderr(Stdio::piped());
+    let started = Instant::now();
+    let mut child = command.spawn().map_err(|error| {
+        format!("Could not start {label}. Make sure the required toolchain is installed and available on PATH. {error}")
+    })?;
+
+    let stdout = child.stdout.take().ok_or("Could not capture process output.")?;
+    let stderr = child.stderr.take().ok_or("Could not capture process errors.")?;
+    let stdout_reader = std::thread::spawn(move || read_capped(stdout));
+    let stderr_reader = std::thread::spawn(move || read_capped(stderr));
+
+    let mut timed_out = false;
+    let status = loop {
+        match child.try_wait().map_err(|error| format!("Could not monitor process: {error}"))? {
+            Some(status) => break Some(status),
+            None if started.elapsed() >= timeout => {
+                timed_out = true;
+                let _ = child.kill();
+                break child.wait().ok();
+            }
+            None => std::thread::sleep(Duration::from_millis(40)),
+        }
+    };
+
+    let stdout = stdout_reader.join().map_err(|_| "Output reader thread failed.")?
+        .map_err(|error| format!("Could not read process output: {error}"))?;
+    let stderr = stderr_reader.join().map_err(|_| "Error reader thread failed.")?
+        .map_err(|error| format!("Could not read process errors: {error}"))?;
+
+    let mut stdout_text = String::from_utf8_lossy(&stdout).into_owned();
+    let mut stderr_text = String::from_utf8_lossy(&stderr).into_owned();
+    if stdout.len() == RUN_OUTPUT_LIMIT {
+        stdout_text.push_str("\n[Output truncated at 1 MiB.]");
+    }
+    if stderr.len() == RUN_OUTPUT_LIMIT {
+        stderr_text.push_str("\n[Error output truncated at 1 MiB.]");
+    }
+    if timed_out {
+        stderr_text.push_str("\n[Process stopped: execution exceeded the time limit.]");
+    }
+
+    Ok(RunResult {
+        stdout: stdout_text,
+        stderr: stderr_text,
+        exit_code: status.and_then(|value| value.code()),
+        duration_ms: started.elapsed().as_millis(),
+        timed_out,
+        command: label,
+    })
+}
+
+#[tauri::command]
+fn run_native_file(project_root: String, relative_path: String) -> Result<RunResult, String> {
+    use std::process::Command;
+    use std::time::Duration;
+
+    let (root, source) = checked_project_path(&project_root, &relative_path, false)?;
+    if !source.is_file() {
+        return Err("The selected path is not a source file.".into());
+    }
+    let metadata = fs::metadata(&source).map_err(|error| format!("Cannot inspect source file: {error}"))?;
+    if metadata.len() > 5 * 1024 * 1024 {
+        return Err("Source files larger than 5 MiB cannot be run from NEXUS.".into());
+    }
+
+    let extension = source.extension().and_then(|value| value.to_str())
+        .unwrap_or("").to_ascii_lowercase();
+
+    let mut command = match extension.as_str() {
+        "py" | "pyw" => {
+            let mut command = Command::new("python");
+            command.arg(&source);
+            command
+        }
+        "js" | "mjs" | "cjs" => {
+            let mut command = Command::new("node");
+            command.arg(&source);
+            command
+        }
+        "go" => {
+            let mut command = Command::new("go");
+            command.arg("run").arg(&source);
+            command
+        }
+        "rs" => {
+            let executable_name = if cfg!(windows) { "nexus-run-rust.exe" } else { "nexus-run-rust" };
+            let executable = std::env::temp_dir().join(format!(
+                "{}-{}-{}",
+                executable_name,
+                std::process::id(),
+                std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
+                    .unwrap_or_default().as_nanos()
+            ));
+            let mut compiler = Command::new("rustc");
+            compiler.arg(&source).arg("-o").arg(&executable).current_dir(&root);
+            let compile = execute_bounded(compiler, Duration::from_secs(60), "rustc compile".into())?;
+            if compile.timed_out || compile.exit_code != Some(0) {
+                let _ = fs::remove_file(&executable);
+                return Ok(compile);
+            }
+            let mut command = Command::new(&executable);
+            command.current_dir(&root);
+            let result = execute_bounded(command, Duration::from_secs(30), "compiled Rust program".into());
+            let _ = fs::remove_file(&executable);
+            return result;
+        }
+        "c" | "h" => {
+            let executable_name = if cfg!(windows) { "nexus-run-c.exe" } else { "nexus-run-c" };
+            let executable = std::env::temp_dir().join(format!(
+                "{}-{}-{}",
+                executable_name,
+                std::process::id(),
+                std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
+                    .unwrap_or_default().as_nanos()
+            ));
+            let mut compiler = Command::new("gcc");
+            compiler.arg(&source).arg("-o").arg(&executable).current_dir(&root);
+            let compile = execute_bounded(compiler, Duration::from_secs(60), "gcc compile".into())?;
+            if compile.timed_out || compile.exit_code != Some(0) {
+                let _ = fs::remove_file(&executable);
+                return Ok(compile);
+            }
+            let mut command = Command::new(&executable);
+            command.current_dir(&root);
+            let result = execute_bounded(command, Duration::from_secs(30), "compiled C program".into());
+            let _ = fs::remove_file(&executable);
+            return result;
+        }
+        "cpp" | "cc" | "cxx" => {
+            let executable_name = if cfg!(windows) { "nexus-run-cpp.exe" } else { "nexus-run-cpp" };
+            let executable = std::env::temp_dir().join(format!(
+                "{}-{}-{}",
+                executable_name,
+                std::process::id(),
+                std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
+                    .unwrap_or_default().as_nanos()
+            ));
+            let mut compiler = Command::new("g++");
+            compiler.arg(&source).arg("-o").arg(&executable).current_dir(&root);
+            let compile = execute_bounded(compiler, Duration::from_secs(60), "g++ compile".into())?;
+            if compile.timed_out || compile.exit_code != Some(0) {
+                let _ = fs::remove_file(&executable);
+                return Ok(compile);
+            }
+            let mut command = Command::new(&executable);
+            command.current_dir(&root);
+            let result = execute_bounded(command, Duration::from_secs(30), "compiled C++ program".into());
+            let _ = fs::remove_file(&executable);
+            return result;
+        }
+        _ => return Err(format!(
+            "Running .{extension} files is not supported yet. First milestone supports Python, JavaScript, Go, Rust, C, and C++."
+        )),
+    };
+
+    command.current_dir(&root);
+    execute_bounded(command, Duration::from_secs(30), format!("{}.{}", extension, " runtime"))
+}
+
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -352,7 +547,8 @@ fn main() {
             create_project_folder,
             install_extension,
             list_installed_extensions,
-            uninstall_extension
+            uninstall_extension,
+            run_native_file
         ])
         .run(tauri::generate_context!())
         .expect("error while running NEXUS Studio");
