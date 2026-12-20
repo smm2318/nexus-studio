@@ -1,0 +1,1 @@
+export const REGISTRY_VERSION=1 as const;export const MAX_RECORDS=100000;export const DEFAULT_QUERY_LIMIT=100;export const SUBSYSTEM_ID="task-orchestrator" as const;export const SUBSYSTEM_LABEL="Task Orchestrator" as const;

@@ -1,5 +1,3 @@
-import type { SettingRule, SettingValue } from "./types.js";
-export function validateSetting(value: SettingValue, rule: SettingRule): boolean {
- const ok = rule.type === "array" ? Array.isArray(value) : rule.type === "object" ? typeof value === "object" && value !== null && !Array.isArray(value) : typeof value === rule.type;
- if (!ok) return false; if (typeof value === "number" && (!Number.isFinite(value) || (rule.min !== undefined && value < rule.min) || (rule.max !== undefined && value > rule.max))) return false; return true;
-}
+import type {SettingRecord} from "./types.js";
+export function validateRecord(item:SettingRecord):string[]{const e:string[]=[];if(!item.id.trim()||item.id.length>160)e.push("invalid id");if(!item.key.trim()||!(/^[a-z][a-z0-9_.-]+$/i).test(item.key))e.push("invalid key");if(!item.scope.trim())e.push("scope is required");if(!item.metadata||typeof item.metadata!=="object"||Array.isArray(item.metadata))e.push("metadata must be an object");if(!Number.isFinite(item.createdAt)||!Number.isFinite(item.updatedAt)||item.updatedAt<item.createdAt)e.push("invalid timestamps");return e;}
+export function assertValidRecord(item:SettingRecord):void{const e=validateRecord(item);if(e.length)throw new Error(e.join("; "));}

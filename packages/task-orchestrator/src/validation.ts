@@ -1,0 +1,3 @@
+import type {TaskRecord} from "./types.js";
+export function validateRecord(item:TaskRecord):string[]{const e:string[]=[];if(!item.id.trim()||item.id.length>160)e.push("invalid id");if(!item.command.trim()||!(/.+/).test(item.command))e.push("invalid command");if(!item.group.trim())e.push("group is required");if(!item.metadata||typeof item.metadata!=="object"||Array.isArray(item.metadata))e.push("metadata must be an object");if(!Number.isFinite(item.createdAt)||!Number.isFinite(item.updatedAt)||item.updatedAt<item.createdAt)e.push("invalid timestamps");return e;}
+export function assertValidRecord(item:TaskRecord):void{const e=validateRecord(item);if(e.length)throw new Error(e.join("; "));}

@@ -1,0 +1,3 @@
+import type {TerminalSessionRecord} from "./types.js";
+export function validateRecord(item:TerminalSessionRecord):string[]{const e:string[]=[];if(!item.id.trim()||item.id.length>160)e.push("invalid id");if(!item.shell.trim()||!(/.+/).test(item.shell))e.push("invalid shell");if(!item.cwd.trim())e.push("cwd is required");if(!item.metadata||typeof item.metadata!=="object"||Array.isArray(item.metadata))e.push("metadata must be an object");if(!Number.isFinite(item.createdAt)||!Number.isFinite(item.updatedAt)||item.updatedAt<item.createdAt)e.push("invalid timestamps");return e;}
+export function assertValidRecord(item:TerminalSessionRecord):void{const e=validateRecord(item);if(e.length)throw new Error(e.join("; "));}

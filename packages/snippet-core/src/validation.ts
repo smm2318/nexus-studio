@@ -1,5 +1,3 @@
-import type { SnippetDefinition } from "./types.js";
-export function validateSnippet(value:SnippetDefinition):void {
- if(!value.name.trim() || !/^[\w.-]{1,80}$/.test(value.prefix)) throw new Error("Invalid snippet name or prefix");
- if(!value.body.length || value.body.some(line=>line.includes("\0"))) throw new Error("Snippet body is empty or invalid");
-}
+import type {SnippetRecord} from "./types.js";
+export function validateRecord(item:SnippetRecord):string[]{const e:string[]=[];if(!item.id.trim()||item.id.length>160)e.push("invalid id");if(!item.prefix.trim()||!(/.+/).test(item.prefix))e.push("invalid prefix");if(!item.language.trim())e.push("language is required");if(!item.metadata||typeof item.metadata!=="object"||Array.isArray(item.metadata))e.push("metadata must be an object");if(!Number.isFinite(item.createdAt)||!Number.isFinite(item.updatedAt)||item.updatedAt<item.createdAt)e.push("invalid timestamps");return e;}
+export function assertValidRecord(item:SnippetRecord):void{const e=validateRecord(item);if(e.length)throw new Error(e.join("; "));}
