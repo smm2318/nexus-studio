@@ -3,8 +3,16 @@ name: Build NEXUS Studio for Windows
 
 on:
   workflow_dispatch:
-  push:
+  pull_request:
     branches: [main]
+    paths:
+      - "src/**"
+      - "src-tauri/**"
+      - "package.json"
+      - "vite.config.ts"
+      - "tsconfig.json"
+  push:
+    branches: [main, feat/native-code-runner]
     paths:
       - "src/**"
       - "src-tauri/**"
@@ -19,7 +27,7 @@ on:
       - ".github/workflows/**"
 
 concurrency:
-  group: nexus-windows-build
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -87,6 +95,10 @@ jobs:
             throw "Windows icon generation failed: icon.ico is missing or invalid."
           }
           Write-Host "Generated Windows icon: src-tauri/icons/icon.ico ($((Get-Item 'src-tauri/icons/icon.ico').Length) bytes)"
+
+      - name: Check native Rust commands
+        working-directory: src-tauri
+        run: cargo check
 
       - name: Build Windows desktop installers
         run: npm run tauri build
