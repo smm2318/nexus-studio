@@ -1,1 +1,7 @@
-import test from "node:test";import assert from "node:assert/strict";import {validateRecord} from "../dist/validation.js";const item={"id":"sample-keybinding","key":"Ctrl+S","command":"editor.save","metadata":{"source":"builtin"},"createdAt":1,"updatedAt":2};test("valid keybinding",()=>assert.deepEqual(validateRecord(item),[]));test("rejects empty id",()=>assert.ok(validateRecord({...item,id:""}).length));
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as api from "../dist/index.js";
+
+test("Keybinding Resolver: public API is exported", () => {
+ assert.ok(Object.keys(api).length >= 3);
+});

@@ -1,0 +1,1 @@
+export function validateTaskDependencies(id:string,dependencies:string[]):string[]{const e:string[]=[];if(dependencies.includes(id))e.push("A task cannot depend on itself");if(new Set(dependencies).size!==dependencies.length)e.push("Duplicate task dependency");return e;}

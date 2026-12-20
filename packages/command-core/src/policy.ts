@@ -1,0 +1,1 @@
+export function isCommandAllowed(command:string):boolean{return /^(editor|workbench|nexus)\.[a-z0-9.-]+$/i.test(command);}

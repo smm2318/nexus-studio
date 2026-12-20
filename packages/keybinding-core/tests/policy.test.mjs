@@ -1,0 +1,1 @@
+import test from "node:test";import assert from "node:assert/strict";import {normalizeKeybinding} from "../dist/policy.js";test("policy export is available",()=>assert.equal(typeof normalizeKeybinding,"function"));

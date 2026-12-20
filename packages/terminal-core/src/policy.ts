@@ -1,0 +1,1 @@
+export function validateTerminalLaunch(shell:string,cwd:string):string[]{const e:string[]=[];if(!["powershell","pwsh","cmd","bash","zsh","sh"].includes(shell.toLowerCase()))e.push("Unsupported shell");if(!cwd.trim()||cwd.includes("\0"))e.push("Invalid working directory");return e;}

@@ -5,9 +5,10 @@
     "moduleResolution": "NodeNext",
     "strict": true,
     "declaration": true,
-    "outDir": "dist",
+    "skipLibCheck": true,
     "rootDir": "src",
-    "skipLibCheck": true
+    "outDir": "dist",
+    "noEmitOnError": true
   },
   "include": [
     "src/**/*.ts"

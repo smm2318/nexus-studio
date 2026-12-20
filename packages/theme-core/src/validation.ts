@@ -1,3 +1,5 @@
-import type {ThemeRecord} from "./types.js";
-export function validateRecord(item:ThemeRecord):string[]{const e:string[]=[];if(!item.id.trim()||item.id.length>160)e.push("invalid id");if(!item.name.trim()||!(/.+/).test(item.name))e.push("invalid name");if(!item.type.trim())e.push("type is required");if(!item.metadata||typeof item.metadata!=="object"||Array.isArray(item.metadata))e.push("metadata must be an object");if(!Number.isFinite(item.createdAt)||!Number.isFinite(item.updatedAt)||item.updatedAt<item.createdAt)e.push("invalid timestamps");return e;}
-export function assertValidRecord(item:ThemeRecord):void{const e=validateRecord(item);if(e.length)throw new Error(e.join("; "));}
+import type { ThemeDefinition } from "./types.js";
+export function validateTheme(theme:ThemeDefinition):void {
+ if(!/^[a-z0-9.-]+$/.test(theme.id) || !theme.label.trim()) throw new Error("Invalid theme identity");
+ for(const [key,value] of Object.entries(theme.tokens)) if(!/^[a-z][a-zA-Z0-9.-]*$/.test(key)||typeof value!=="string"||!value.trim()) throw new Error("Invalid theme token: "+key);
+}

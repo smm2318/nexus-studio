@@ -1,0 +1,1 @@
+export function validateSnippetBody(body:string[]):boolean{return body.length>0&&body.every(line=>line.length<=10000)&&body.join("\n").length<=100000;}

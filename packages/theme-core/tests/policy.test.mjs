@@ -1,0 +1,1 @@
+import test from "node:test";import assert from "node:assert/strict";import {validateThemePalette} from "../dist/policy.js";test("policy export is available",()=>assert.equal(typeof validateThemePalette,"function"));

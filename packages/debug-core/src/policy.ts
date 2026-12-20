@@ -1,0 +1,1 @@
+export function validateDebugLaunch(executable:string,args:string[]):string[]{const e:string[]=[];if(!executable.trim())e.push("Executable is required");if(executable.includes("\0")||args.some(x=>x.includes("\0")))e.push("NUL bytes are not allowed");return e;}

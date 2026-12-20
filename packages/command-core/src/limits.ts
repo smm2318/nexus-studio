@@ -1,0 +1,1 @@
+export const MAX_ENTRIES=100000;export function assertCapacity(current:number,adding=1):void{if(!Number.isInteger(current)||!Number.isInteger(adding)||current<0||adding<0||current+adding>MAX_ENTRIES)throw new Error("Capacity exceeded");}

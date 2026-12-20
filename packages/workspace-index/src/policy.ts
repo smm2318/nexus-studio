@@ -1,0 +1,1 @@
+export function isWorkspacePathSafe(path:string):boolean{return !!path.trim()&&!path.startsWith("/")&&!path.split(/[\\/]/).includes("..")&&!path.includes("\0");}

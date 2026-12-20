@@ -1,0 +1,1 @@
+export function summarizeRecords<T extends {id:string;updatedAt:number}>(rows:readonly T[]){return {count:rows.length,uniqueIds:new Set(rows.map(x=>x.id)).size,latestUpdate:rows.reduce((n,x)=>Math.max(n,x.updatedAt),0),subsystem:"snippet-core"};}

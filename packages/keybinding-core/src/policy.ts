@@ -1,0 +1,1 @@
+export function normalizeKeybinding(key:string):string{return key.split("+").map(x=>x.trim()).filter(Boolean).map(x=>x.length===1?x.toUpperCase():x[0].toUpperCase()+x.slice(1).toLowerCase()).join("+");}

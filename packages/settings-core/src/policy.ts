@@ -1,0 +1,1 @@
+export function isSettingAllowed(key:string,scope:string):boolean{return !/(password|secret|token|credential)/i.test(key)&&["user","workspace","folder"].includes(scope);}

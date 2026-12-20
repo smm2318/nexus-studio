@@ -1,0 +1,1 @@
+export function isSearchDocumentSafe(text:string,uri:string):boolean{return text.length<=2000000&&uri.length<=2048&&!uri.includes("\0");}

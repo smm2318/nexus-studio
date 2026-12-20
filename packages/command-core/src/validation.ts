@@ -1,3 +1,6 @@
-import type {CommandRecord} from "./types.js";
-export function validateRecord(item:CommandRecord):string[]{const e:string[]=[];if(!item.id.trim()||item.id.length>160)e.push("invalid id");if(!item.command.trim()||!(/^[a-z][a-z0-9.-]+$/i).test(item.command))e.push("invalid command");if(!item.title.trim())e.push("title is required");if(!item.metadata||typeof item.metadata!=="object"||Array.isArray(item.metadata))e.push("metadata must be an object");if(!Number.isFinite(item.createdAt)||!Number.isFinite(item.updatedAt)||item.updatedAt<item.createdAt)e.push("invalid timestamps");return e;}
-export function assertValidRecord(item:CommandRecord):void{const e=validateRecord(item);if(e.length)throw new Error(e.join("; "));}
+import type { CommandDefinition } from "./types.js";
+export function validateCommand(value: CommandDefinition): void {
+ if (!/^[a-z][a-z0-9._-]{1,100}$/.test(value.id)) throw new Error("Invalid command id");
+ if (!value.title.trim() || !value.command.trim()) throw new Error("Command title and executable are required");
+ if ((value.args ?? []).some(x => x.includes("\0"))) throw new Error("Command arguments cannot contain NUL");
+}

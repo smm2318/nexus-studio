@@ -1,3 +1,2 @@
-import type {WorkspaceEntryRecord} from "./types.js";
-export function validateRecord(item:WorkspaceEntryRecord):string[]{const e:string[]=[];if(!item.id.trim()||item.id.length>160)e.push("invalid id");if(!item.path.trim()||!(/.+/).test(item.path))e.push("invalid path");if(!item.kind.trim())e.push("kind is required");if(!item.metadata||typeof item.metadata!=="object"||Array.isArray(item.metadata))e.push("metadata must be an object");if(!Number.isFinite(item.createdAt)||!Number.isFinite(item.updatedAt)||item.updatedAt<item.createdAt)e.push("invalid timestamps");return e;}
-export function assertValidRecord(item:WorkspaceEntryRecord):void{const e=validateRecord(item);if(e.length)throw new Error(e.join("; "));}
+import type {WorkspaceFile} from "./types.js";
+export function validateWorkspaceFiles(files:WorkspaceFile[]):void{const seen=new Set<string>();for(const f of files){if(!f.path.trim()||f.path.startsWith("/")||f.path.split(/[\\/]/).includes(".."))throw new Error("Invalid workspace-relative path");if(!Number.isFinite(f.size)||f.size<0)throw new Error("Invalid file size");if(seen.has(f.path))throw new Error("Duplicate workspace path");seen.add(f.path);}}

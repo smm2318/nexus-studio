@@ -1,3 +1,6 @@
-import type {KeybindingRecord} from "./types.js";
-export function validateRecord(item:KeybindingRecord):string[]{const e:string[]=[];if(!item.id.trim()||item.id.length>160)e.push("invalid id");if(!item.key.trim()||!(/.+/).test(item.key))e.push("invalid key");if(!item.command.trim())e.push("command is required");if(!item.metadata||typeof item.metadata!=="object"||Array.isArray(item.metadata))e.push("metadata must be an object");if(!Number.isFinite(item.createdAt)||!Number.isFinite(item.updatedAt)||item.updatedAt<item.createdAt)e.push("invalid timestamps");return e;}
-export function assertValidRecord(item:KeybindingRecord):void{const e=validateRecord(item);if(e.length)throw new Error(e.join("; "));}
+import type { Keybinding } from "./types.js";
+export function normalizeKeybinding(value: Keybinding): Keybinding {
+ if (!value.command.trim() || !value.key.trim()) throw new Error("Command and key are required");
+ const parts=value.key.split("+").map(x=>x.trim()).filter(Boolean); if(new Set(parts.map(x=>x.toLowerCase())).size!==parts.length) throw new Error("Duplicate key modifier");
+ return {...value,key:parts.map(x=>x.length===1?x.toUpperCase():x[0].toUpperCase()+x.slice(1).toLowerCase()).join("+")};
+}

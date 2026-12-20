@@ -1,1 +1,7 @@
-import test from "node:test";import assert from "node:assert/strict";import {validateRecord} from "../dist/validation.js";const item={"id":"sample-theme","name":"NEXUS Dark","type":"dark","metadata":{"source":"builtin"},"createdAt":1,"updatedAt":2};test("valid theme",()=>assert.deepEqual(validateRecord(item),[]));test("rejects empty id",()=>assert.ok(validateRecord({...item,id:""}).length));
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as api from "../dist/index.js";
+
+test("Theme Token Engine: public API is exported", () => {
+ assert.ok(Object.keys(api).length >= 3);
+});

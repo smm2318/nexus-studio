@@ -1,0 +1,1 @@
+export function validateThemePalette(colors:Record<string,string>):string[]{return Object.entries(colors).filter(([k,v])=>!k.trim()||!/^#[0-9a-f]{6}$/i.test(v)).map(([k])=>"Invalid color token: "+k);}

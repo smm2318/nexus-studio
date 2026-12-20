@@ -1,3 +1,2 @@
-import type {SearchDocumentRecord} from "./types.js";
-export function validateRecord(item:SearchDocumentRecord):string[]{const e:string[]=[];if(!item.id.trim()||item.id.length>160)e.push("invalid id");if(!item.title.trim()||!(/.+/).test(item.title))e.push("invalid title");if(!item.uri.trim())e.push("uri is required");if(!item.metadata||typeof item.metadata!=="object"||Array.isArray(item.metadata))e.push("metadata must be an object");if(!Number.isFinite(item.createdAt)||!Number.isFinite(item.updatedAt)||item.updatedAt<item.createdAt)e.push("invalid timestamps");return e;}
-export function assertValidRecord(item:SearchDocumentRecord):void{const e=validateRecord(item);if(e.length)throw new Error(e.join("; "));}
+import type { SearchDocument } from "./types.js";
+export function validateDocuments(items:SearchDocument[]):void {const seen=new Set<string>();for(const item of items){if(!item.path.trim()||item.path.includes("\0"))throw new Error("Invalid document path");if(seen.has(item.path))throw new Error("Duplicate document path: "+item.path);seen.add(item.path);}}

@@ -1,0 +1,1 @@
+import test from "node:test";import assert from "node:assert/strict";import {serializeRecords,parseRecords} from "../dist/serialization.js";const item={id:"roundtrip",path:"src/main.ts",kind:"file",metadata:{},createdAt:1,updatedAt:2};test("snapshot round trip",()=>assert.deepEqual(parseRecords(serializeRecords([item])),[item]));
