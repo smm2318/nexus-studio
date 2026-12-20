@@ -1,0 +1,1 @@
+export type RpcId=string|number|null; export interface RpcRequest { jsonrpc:"2.0"; id:RpcId; method:string; params?:unknown; } export interface RpcError { code:number; message:string; data?:unknown; }

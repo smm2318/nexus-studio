@@ -1,0 +1,2 @@
+import type {DebugConfiguration} from "./types.js";
+export function validateDebugConfiguration(c:DebugConfiguration):void {if(!c.name.trim()||!c.type.trim())throw new Error("Debug name and type are required");if(c.request==="launch"&&!c.program?.trim())throw new Error("Launch configurations require a program");for(const value of [c.program,c.cwd,...(c.args??[])])if(value?.includes("\0"))throw new Error("Debug values cannot contain NUL");}
