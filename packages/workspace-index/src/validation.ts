@@ -1,0 +1,2 @@
+import type {WorkspaceFile} from "./types.js";
+export function validateWorkspaceFiles(files:WorkspaceFile[]):void{const seen=new Set<string>();for(const f of files){if(!f.path.trim()||f.path.startsWith("/")||f.path.split(/[\\/]/).includes(".."))throw new Error("Invalid workspace-relative path");if(!Number.isFinite(f.size)||f.size<0)throw new Error("Invalid file size");if(seen.has(f.path))throw new Error("Duplicate workspace path");seen.add(f.path);}}

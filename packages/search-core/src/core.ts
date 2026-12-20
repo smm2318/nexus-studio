@@ -1,0 +1,4 @@
+import type { SearchDocument,SearchResult } from "./types.js";
+import { validateDocuments } from "./validation.js";
+export function normalizeQuery(query:string):string{return query.trim().toLocaleLowerCase().replace(/\s+/g," ");}
+export function searchDocuments(items:SearchDocument[],query:string):SearchResult[]{validateDocuments(items);const q=normalizeQuery(query);if(!q)return[];return items.map(item=>{const name=item.name.toLowerCase(),path=item.path.toLowerCase(),body=(item.content??"").toLowerCase();let score=0;const matches:string[]=[];if(name===q){score+=100;matches.push("name-exact");}else if(name.includes(q)){score+=50;matches.push("name");}if(path.includes(q)){score+=20;matches.push("path");}if(body.includes(q)){score+=10;matches.push("content");}return{path:item.path,score,matches};}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.path.localeCompare(b.path));}

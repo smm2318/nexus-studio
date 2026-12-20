@@ -1,0 +1,1 @@
+export type ProblemSeverity="error"|"warning"|"info"|"hint"; export interface Problem { uri:string; message:string; severity:ProblemSeverity; line:number; column:number; source?:string; code?:string; }

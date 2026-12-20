@@ -1,0 +1,1 @@
+export type SessionState="created"|"starting"|"running"|"stopping"|"exited"|"failed"; export interface Session { id:string; state:SessionState; createdAt:number; updatedAt:number; exitCode?:number; error?:string; }

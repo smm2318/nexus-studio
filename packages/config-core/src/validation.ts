@@ -1,0 +1,1 @@
+export function parseConfigPath(path:string):string[]{const parts=path.split(".");if(!path.trim()||parts.some(x=>! /^[A-Za-z_][A-Za-z0-9_-]*$/.test(x)))throw new Error("Invalid configuration path");return parts;}

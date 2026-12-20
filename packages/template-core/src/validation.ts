@@ -1,0 +1,2 @@
+import type {ProjectTemplate} from "./types.js";
+export function validateTemplate(t:ProjectTemplate):void{if(!/^[a-z0-9][a-z0-9._-]{1,80}$/.test(t.id)||!t.name.trim())throw new Error("Invalid template identity");if(!Object.keys(t.files).length)throw new Error("Template must contain files");for(const path of Object.keys(t.files))if(path.startsWith("/")||path.split(/[\\/]/).includes(".."))throw new Error("Template path escapes its root");}

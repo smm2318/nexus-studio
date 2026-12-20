@@ -1,0 +1,2 @@
+import type {MarketplaceEntry} from "./types.js";
+export function validateMarketplaceEntry(e:MarketplaceEntry):void{for(const v of [e.publisher,e.name,e.version,e.displayName])if(!v?.trim())throw new Error("Marketplace identity fields are required");if(e.downloads!==undefined&&(!Number.isFinite(e.downloads)||e.downloads<0))throw new Error("Invalid download count");if(e.rating!==undefined&&(e.rating<0||e.rating>5))throw new Error("Rating must be between 0 and 5");}
