@@ -24,6 +24,7 @@ type ProjectFile = { name: string; language: Language; content: string; icon: "c
 type TreeFolder = { name: string; children: (TreeFolder | ProjectFile)[] };
 type NativeEntry = { name: string; relative_path: string; is_directory: boolean; extension: string | null };
 type NativeTreeNode = NativeEntry & { children?: NativeTreeNode[] };
+type NativeRunResult = { stdout: string; stderr: string; exit_code: number | null; duration_ms: number; timed_out: boolean; command: string };
 type InstalledExtension = {
   namespace: string;
   name: string;
@@ -256,6 +257,7 @@ export default function App() {
   const [projectRoot, setProjectRoot] = useState<string | null>(null);
   const [nativeTree, setNativeTree] = useState<NativeTreeNode[]>([]);
   const [isSaving, setIsSaving] = useState(false);
+  const [isRunning, setIsRunning] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [showSearch, setShowSearch] = useState(false);
@@ -568,11 +570,58 @@ export default function App() {
     else if (activeFile === name) setActiveFile("");
   }
 
-  function runPreview() {
+  async function runPreview() {
     setActiveBottom("Terminal");
     setBottomOpen(true);
-    setTerminalText("NEXUS Studio Terminal  •  Preview\n────────────────────────────────────────\n$ nexus run " + (currentFile?.name ?? "project") + "\n\nPreview mode is not connected to a native compiler yet.\nYour source is saved in the current workspace.\n\nStatus: waiting for runtime integration.");
-    setNotice("Preview requested. Native runtime is not connected yet.");
+    if (!projectRoot) {
+      setTerminalText("NEXUS Studio Terminal\n────────────────────────────────────────\nOpen a real project folder before running code.\nThe preview workspace is not an executable project on disk.");
+      setNotice("Open a project folder to run code.");
+      return;
+    }
+    if (!currentFile) {
+      setNotice("Select a source file before running.");
+      return;
+    }
+    if (isRunning) return;
+
+    setIsRunning(true);
+    setTerminalText("NEXUS Studio Terminal\n────────────────────────────────────────\nPreparing " + currentFile.name + "...");
+    try {
+      await invoke("write_text_file", { projectRoot, relativePath: currentFile.name, content: currentFile.content });
+      setIsDirty(false);
+      setTerminalText("NEXUS Studio Terminal\n────────────────────────────────────────\n$ nexus run " + currentFile.name + "\n\nStarting native runtime...");
+      const result = await invoke<NativeRunResult>("run_native_file", {
+        projectRoot,
+        relativePath: currentFile.name
+      });
+      const status = result.timed_out
+        ? "TIME LIMIT EXCEEDED"
+        : result.exit_code === 0
+          ? "SUCCESS"
+          : "EXIT CODE " + (result.exit_code === null ? "unknown" : result.exit_code);
+      const output = [
+        "NEXUS Studio Terminal",
+        "────────────────────────────────────────",
+        "$ nexus run " + currentFile.name,
+        "Runtime: " + result.command,
+        "Duration: " + result.duration_ms + " ms",
+        "Status: " + status,
+        "",
+        "── stdout ──",
+        result.stdout || "(no standard output)",
+        "",
+        "── stderr ──",
+        result.stderr || "(no errors)",
+      ].join("\n");
+      setTerminalText(output);
+      setNotice("Execution finished: " + status.toLowerCase() + ".");
+    } catch (error) {
+      const message = String(error);
+      setTerminalText("NEXUS Studio Terminal\n────────────────────────────────────────\n$ nexus run " + currentFile.name + "\n\nExecution failed:\n" + message);
+      setNotice("Execution failed: " + message);
+    } finally {
+      setIsRunning(false);
+    }
   }
 
   function renderFile(name: string, depth = 0) {
@@ -656,7 +705,7 @@ export default function App() {
         <button className="title-action" title="Command palette" onClick={() => setShowCommand(!showCommand)}><Command size={15} /></button>
         <button className="title-action" title="Settings" onClick={() => setNotice("Settings panel is coming soon.")}><Settings2 size={15} /></button>
         <span className="title-separator" />
-        <button className="run-button" onClick={runPreview}><Play size={13} fill="currentColor" /> Run <span>Ctrl ↵</span></button>
+        <button className="run-button" onClick={runPreview} disabled={isRunning}><Play size={13} fill="currentColor" /> {isRunning ? "Running…" : "Run"} <span>Ctrl ↵</span></button>
       </div>
     </header>
 
@@ -792,7 +841,7 @@ export default function App() {
           </div>
           {bottomOpen && <div className="bottom-content">
             {activeBottom === "Problems" ? <div className="empty-state"><Check size={18} /><span>No problems detected in the preview workspace.</span></div>
-              : activeBottom === "Terminal" || activeBottom === "Output" ? <><pre className="terminal-output">{activeBottom === "Terminal" ? terminalText : notice}</pre><div className="terminal-input"><span>$</span><input placeholder="Enter a command (preview only)..." onKeyDown={(e) => { if (e.key === "Enter") { setTerminalText((text) => text + "\n$ " + e.currentTarget.value + "\nCommand execution is not connected yet."); e.currentTarget.value = ""; } }} /></div></>
+              : activeBottom === "Terminal" || activeBottom === "Output" ? <><pre className="terminal-output">{activeBottom === "Terminal" ? terminalText : notice}</pre><div className="terminal-input"><span>●</span><input readOnly placeholder="Run a source file to see its output here…" /></div></>
               : <div className="empty-state"><Bug size={18} /><span>Debug adapter is not configured yet.</span></div>}
           </div>}
         </div>
@@ -805,7 +854,7 @@ export default function App() {
         <div className="inspector-section"><div className="inspector-section-title">PROJECT OVERVIEW</div><div className="metric-grid"><div className="metric"><span>FILES</span><b>{files.length + 12}</b></div><div className="metric"><span>LANGUAGES</span><b>05</b></div><div className="metric"><span>STATUS</span><b className="metric-ready">Ready</b></div></div></div>
         <div className="inspector-section"><div className="inspector-section-title">CURRENT FILE</div><div className="property-row"><span>Name</span><b>{currentFile?.name ?? "—"}</b></div><div className="property-row"><span>Language</span><b>{language}</b></div><div className="property-row"><span>Lines</span><b>{lineCount}</b></div><div className="property-row"><span>Encoding</span><b>UTF-8</b></div></div>
         <div className="inspector-section"><div className="inspector-section-title">TOOLCHAIN</div><div className="toolchain-row"><span className="toolchain-icon rust">Rs</span><div><b>Rust</b><small>Native core</small></div><span className="tool-status">Pending</span></div><div className="toolchain-row"><span className="toolchain-icon ts">TS</span><div><b>TypeScript</b><small>Frontend layer</small></div><span className="tool-status connected">Ready</span></div><div className="toolchain-row"><span className="toolchain-icon cpp">C+</span><div><b>C / C++</b><small>Compiler integration</small></div><span className="tool-status">Pending</span></div></div>
-        <div className="inspector-section"><div className="inspector-section-title">QUICK ACTIONS</div><button className="quick-action" onClick={() => setAddingFile(true)}><FilePlus2 size={14} /> New file <span>Ctrl N</span></button><button className="quick-action" onClick={() => { setShowSearch(true); }}><Search size={14} /> Find in files <span>Ctrl P</span></button><button className="quick-action" onClick={runPreview}><Play size={14} /> Run preview <span>Ctrl ↵</span></button></div>
+        <div className="inspector-section"><div className="inspector-section-title">QUICK ACTIONS</div><button className="quick-action" onClick={() => setAddingFile(true)}><FilePlus2 size={14} /> New file <span>Ctrl N</span></button><button className="quick-action" onClick={() => { setShowSearch(true); }}><Search size={14} /> Find in files <span>Ctrl P</span></button><button className="quick-action" onClick={runPreview} disabled={isRunning}><Play size={14} /> Run current file <span>Ctrl ↵</span></button></div>
         <div className="inspector-tip"><Sparkles size={15} /><div><b>Build something great.</b><p>Your workspace is ready. Native compiler integration is planned for a later milestone.</p></div></div>
       </aside>
     </div>
