@@ -1,0 +1,20 @@
+{
+  "name": "@smm2318/extension-core",
+  "version": "0.1.0",
+  "description": "Manifest validation, compatibility checks, dependency planning, permissions, and lifecycle primitives for NEXUS Studio extensions.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "files": ["dist", "README.md", "CHANGELOG.md", "LICENSE", "LICENSE-APACHE"],
+  "scripts": {
+    "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\"",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "pack:check": "npm pack --dry-run"
+  },
+  "devDependencies": { "typescript": "~5.7.2" },
+  "engines": { "node": ">=20" }
+}
