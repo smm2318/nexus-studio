@@ -4,13 +4,13 @@ NEXUS Studio is a Windows-first native IDE built with React, TypeScript, Vite, M
 
 ## Project status
 
-The repository is under active development. Editor language recognition, native filesystem operations, VSIX package management, and two standalone TypeScript packages are present. Full language-server execution, debugging, process supervision, and extension-code execution are not yet complete.
+The repository is under active development. Editor language recognition, native filesystem operations, VSIX package management, and three standalone TypeScript packages are present. Full language-server execution, debugging, process supervision, and extension-code execution are not yet complete.
 
 ## Repository map
 
 - `src/` — desktop interface and Monaco editor.
 - `src-tauri/` — native desktop shell and Rust commands.
-- `packages/` — reusable libraries: `@smm2318/language-core` and `@smm2318/workspace-core`.
+- `packages/` — reusable libraries: `@smm2318/language-core`, `@smm2318/workspace-core`, and `@smm2318/extension-core`.
 - `crates/` — reusable Rust components.
 - `languages/` — language catalog and toolchain profiles.
 - `examples/languages/` — source examples.
@@ -37,6 +37,7 @@ Start at [docs/README.md](docs/README.md). For AI-assisted issue fixes and pull-
 
 - [@smm2318/language-core](packages/language-core/README.md) — language metadata, filename detection, capability checks, snippets, and optional Monaco registration.
 - [@smm2318/workspace-core](packages/workspace-core/README.md) — portable workspace paths, safe entry validation, file-tree construction, statistics, and project manifests.
+- [@smm2318/extension-core](packages/extension-core/README.md) — extension manifests, compatibility, dependency planning, permissions, and lifecycle management.
 
 ## License
 
